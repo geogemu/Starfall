@@ -20,6 +20,67 @@ let runTime = 0;
 const keys = { ArrowLeft: false, ArrowRight: false };
 const star = { x: width / 2, y: -18, radius: 13 };
 
+const comet = { x: 0, y: -100, radius: 15 };
+let gameOver = false;
+
+const hitSprite = new Image();
+hitSprite.src = "./kokky-comet-hit.png";
+
+const restartButton = document.createElement("button");
+restartButton.textContent = "Play again";
+restartButton.hidden = true;
+canvas.after(restartButton);
+
+restartButton.addEventListener("click", () => {
+  gameOver = false;
+  restartButton.hidden = true;
+  score = 0;
+  scoreDisplay.textContent = score;
+  kokkyX = width / 2;
+  targetX = null;
+  previousTime = null;
+  runTime = 0;
+  resetStar();
+  resetComet();
+  requestAnimationFrame(animate);
+});
+
+function resetComet() {
+  comet.x = 24 + Math.random() * (width - 48);
+  comet.y = -90 - Math.random() * 110;
+}
+
+function drawComet() {
+  ctx.save();
+  ctx.translate(comet.x, comet.y);
+
+  // Orange tail above the falling rock
+  ctx.fillStyle = "#ff713b";
+  ctx.beginPath();
+  ctx.moveTo(-9, -4);
+  ctx.lineTo(2, -37);
+  ctx.lineTo(10, -5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Jagged rock with a bright outline
+  ctx.fillStyle = "#30283f";
+  ctx.strokeStyle = "#ff9470";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-15, -3);
+  ctx.lineTo(-8, -13);
+  ctx.lineTo(0, -9);
+  ctx.lineTo(10, -14);
+  ctx.lineTo(15, 2);
+  ctx.lineTo(7, 14);
+  ctx.lineTo(-7, 11);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function keepOnCarpet(x) {
   return Math.max(basketHalfWidth, Math.min(width - basketHalfWidth, x));
 }
@@ -112,15 +173,54 @@ function animate(now) {
   const crossedBasket = previousStarBottom <= basketY && star.y + star.radius >= basketY;
   if (crossedBasket && Math.abs(star.x - kokkyX) <= basketHalfWidth) {
     score++;
+    if (score === 10) resetComet();
     scoreDisplay.textContent = score;
     resetStar();
   } else if (star.y - star.radius > height) {
     resetStar();
   }
 
+  if (score >= 10) {
+  const previousCometBottom = comet.y + comet.radius;
+  comet.y += Math.min(185 + score * 5, 360) * dt;
+
+  const crossedBasket =
+    previousCometBottom <= basketY && comet.y + comet.radius >= basketY;
+
+  if (crossedBasket && Math.abs(comet.x - kokkyX) <= basketHalfWidth) {
+    gameOver = true;
+  } else if (comet.y - comet.radius > height) {
+    resetComet();
+  }
+}
+  
   ctx.clearRect(0, 0, width, height);
   drawStar();
 
+  if (gameOver) {
+  if (hitSprite.complete && hitSprite.naturalWidth > 0) {
+    const hitSize = kokkySize * 1.24;
+    const feetY = kokkyTop + kokkySize * 0.95;
+    ctx.drawImage(
+      hitSprite,
+      kokkyX - hitSize / 2,
+      feetY - hitSize * 0.94,
+      hitSize,
+      hitSize
+    );
+  } else {
+    ctx.drawImage(
+      kokkySheet, 0, 0, frameSize, frameSize,
+      kokkyX - kokkySize / 2, kokkyTop, kokkySize, kokkySize
+    );
+  }
+
+  restartButton.hidden = false;
+  return;
+}
+
+if (score >= 10) drawComet();
+  
   ctx.save();
   ctx.translate(kokkyX, kokkyTop);
   if (moving && movement < 0) ctx.scale(-1, 1);
