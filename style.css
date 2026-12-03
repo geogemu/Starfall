@@ -46,3 +46,22 @@ main {
 #score, #best {
   color: #ffd966;
 }
+
+#scoreboardLink {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fff5e2;
+  color: #120e20;
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+@media (max-width: 380px) {
+  #scoreRow {
+    top: 28px;
+  }
+}
