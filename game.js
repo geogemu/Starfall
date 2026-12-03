@@ -1,6 +1,10 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const scoreDisplay = document.getElementById("score");
+const bestDisplay = document.getElementById("best");
+const bestScoreKey = "starfallBestScore";
+let bestScore = Number(localStorage.getItem(bestScoreKey)) || 0;
+bestDisplay.textContent = bestScore;
 
 const width = canvas.width;
 const height = canvas.height;
@@ -181,6 +185,11 @@ function animate(now) {
   const crossedBasket = previousStarBottom <= basketY && star.y + star.radius >= basketY;
   if (crossedBasket && Math.abs(star.x - kokkyX) <= basketHalfWidth) {
     score++;
+    if (score > bestScore) {
+  bestScore = score;
+  bestDisplay.textContent = bestScore;
+  localStorage.setItem(bestScoreKey, String(bestScore));
+}
     if (score === 10) resetComet();
     scoreDisplay.textContent = score;
     resetStar();
