@@ -9,13 +9,23 @@
 <body>
   <section style="max-width: 480px; margin: 0 auto; padding: 20px;">
     <h1>Local Scoreboard</h1>
-    <p>Best score: <strong id="best">0</strong></p>
+    <p id="emptyScores">No player scores yet.</p>
+    <ol id="playerScores"></ol>
     <a href="./index.html" style="color: #ffd966;">Back to Starfall</a>
   </section>
 
   <script>
-    const best = localStorage.getItem("starfallBestScore");
-    document.getElementById("best").textContent = best ?? "0";
+   const scores = JSON.parse(localStorage.getItem("starfallPlayerScores") || "{}");
+const entries = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+const list = document.getElementById("playerScores");
+
+document.getElementById("emptyScores").hidden = entries.length > 0;
+
+for (const [player, score] of entries) {
+  const item = document.createElement("li");
+  item.textContent = `${player} — ${score}`;
+  list.appendChild(item);
+}
   </script>
 </body>
 </html>
