@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Starfall Local Scoreboard</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <section style="max-width: 480px; margin: 0 auto; padding: 20px;">
+    <h1>Local Scoreboard</h1>
+    <p>Best score: <strong id="best">0</strong></p>
+    <a href="./index.html" style="color: #ffd966;">Back to Starfall</a>
+  </section>
+
+  <script>
+    const best = localStorage.getItem("starfallBestScore");
+    document.getElementById("best").textContent = best ?? "0";
+  </script>
+</body>
+</html>
