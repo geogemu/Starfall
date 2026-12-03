@@ -40,6 +40,7 @@ function openPlayerPicker() {
 
   pendingPlayerId = "";
   idList.replaceChildren();
+  document.getElementById("idPrompt").hidden = true;
   playerPreview.textContent = "";
   playBtn.disabled = true;
   teamButtons.forEach(button => button.setAttribute("aria-pressed", "false"));
@@ -57,6 +58,7 @@ teamButtons.forEach(teamButton => {
     playerPreview.textContent = "";
     playBtn.disabled = true;
     idList.replaceChildren();
+    document.getElementById("idPrompt").hidden = false;
 
     for (const id of TEAM_IDS[team]) {
       const button = document.createElement("button");
