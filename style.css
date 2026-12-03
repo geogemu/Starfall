@@ -65,3 +65,86 @@ main {
     top: 28px;
   }
 }
+
+#changePlayerBtn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #ff6b8b;
+  color: #150818;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+#playerPicker {
+  width: min(90%, 420px);
+  max-height: 85dvh;
+  padding: 16px;
+  border: 0;
+  border-radius: 18px;
+  background: #121428;
+  color: #fff5e2;
+  text-align: center;
+}
+
+#playerPicker::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+#pickerTitle {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+#teamGrid, #idList {
+  display: grid;
+  gap: 8px;
+}
+
+#teamGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#idList {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-height: 160px;
+  overflow-y: auto;
+  margin-top: 12px;
+}
+
+#playerPicker button {
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: #2a2c4a;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+#teamGrid [data-team="R"] { background: #ff6b6b; color: #211; }
+#teamGrid [data-team="G"] { background: #5fcf9b; color: #132; }
+#teamGrid [data-team="Y"] { background: #ffd966; color: #211; }
+#teamGrid [data-team="B"] { background: #5aa8ff; color: #123; }
+#teamGrid [data-team="Dev"] { background: #6141ac; }
+
+#playerPicker button[aria-pressed="true"] {
+  outline: 2px solid #fff5e2;
+  outline-offset: -2px;
+}
+
+#playerPicker #playBtn {
+  width: 100%;
+  background: #ff6b8b;
+  color: #150818;
+}
+
+#playerPicker #playBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
