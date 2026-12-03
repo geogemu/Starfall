@@ -36,14 +36,8 @@ let gameOver = false;
 const hitSprite = new Image();
 hitSprite.src = "./kokky-comet-hit.png";
 
-const restartButton = document.createElement("button");
-restartButton.textContent = "Play again";
-restartButton.hidden = true;
-canvas.after(restartButton);
-
-restartButton.addEventListener("click", () => {
+function restartRound() {
   gameOver = false;
-  restartButton.hidden = true;
   score = 0;
   scoreDisplay.textContent = score;
   kokkyX = width / 2;
@@ -53,7 +47,7 @@ restartButton.addEventListener("click", () => {
   resetStar();
   resetComet();
   requestAnimationFrame(animate);
-});
+}
 
 function resetComet() {
   comet.x = 24 + Math.random() * (width - 48);
@@ -101,6 +95,10 @@ function moveToPointer(event) {
 }
 
 canvas.addEventListener("pointerdown", event => {
+    if (gameOver) {
+    restartRound();
+    return;
+  }
   if (activePointer !== null) return;
   activePointer = event.pointerId;
   canvas.setPointerCapture(activePointer);
@@ -225,8 +223,9 @@ function animate(now) {
     );
   }
 
-  restartButton.hidden = false;
-  return;
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.fillRect(0, 0, width, height);
+    return;
 }
 
 if (score >= 10) drawComet();
