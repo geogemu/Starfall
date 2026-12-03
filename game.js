@@ -1,0 +1,147 @@
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreDisplay = document.getElementById("score");
+
+const width = canvas.width;
+const height = canvas.height;
+const frameSize = 724;
+const kokkySize = 120;
+const kokkyTop = height - kokkySize - 12;
+const basketY = kokkyTop + kokkySize * 0.10;
+const basketHalfWidth = kokkySize * 0.26;
+
+let kokkyX = width / 2;
+let targetX = null;
+let activePointer = null;
+let score = 0;
+let previousTime = null;
+let runTime = 0;
+
+const keys = { ArrowLeft: false, ArrowRight: false };
+const star = { x: width / 2, y: -18, radius: 13 };
+
+function keepOnCarpet(x) {
+  return Math.max(basketHalfWidth, Math.min(width - basketHalfWidth, x));
+}
+
+function moveToPointer(event) {
+  const rect = canvas.getBoundingClientRect();
+  targetX = keepOnCarpet((event.clientX - rect.left) * width / rect.width);
+}
+
+canvas.addEventListener("pointerdown", event => {
+  if (activePointer !== null) return;
+  activePointer = event.pointerId;
+  canvas.setPointerCapture(activePointer);
+  moveToPointer(event);
+});
+
+canvas.addEventListener("pointermove", event => {
+  if (event.pointerId === activePointer) moveToPointer(event);
+});
+
+canvas.addEventListener("lostpointercapture", event => {
+  if (event.pointerId !== activePointer) return;
+  activePointer = null;
+  targetX = null;
+});
+
+window.addEventListener("keydown", event => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  keys[event.key] = true;
+});
+
+window.addEventListener("keyup", event => {
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    keys[event.key] = false;
+  }
+});
+
+window.addEventListener("blur", () => {
+  keys.ArrowLeft = false;
+  keys.ArrowRight = false;
+  targetX = null;
+});
+
+function resetStar() {
+  const margin = star.radius + 8;
+  star.x = margin + Math.random() * (width - margin * 2);
+  star.y = -star.radius;
+}
+
+function drawStar() {
+  ctx.beginPath();
+  for (let point = 0; point < 10; point++) {
+    const angle = -Math.PI / 2 + point * Math.PI / 5;
+    const radius = point % 2 === 0 ? star.radius : star.radius * 0.46;
+    const x = star.x + Math.cos(angle) * radius;
+    const y = star.y + Math.sin(angle) * radius;
+    if (point === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = "#ffd966";
+  ctx.strokeStyle = "#553173";
+  ctx.lineWidth = 2;
+  ctx.fill();
+  ctx.stroke();
+}
+
+function animate(now) {
+  const dt = previousTime === null ? 0 : Math.min((now - previousTime) / 1000, 0.05);
+  previousTime = now;
+
+  const previousX = kokkyX;
+  if (targetX !== null) {
+    const step = 600 * dt;
+    kokkyX += Math.max(-step, Math.min(step, targetX - kokkyX));
+  } else {
+    const direction = Number(keys.ArrowRight) - Number(keys.ArrowLeft);
+    kokkyX = keepOnCarpet(kokkyX + direction * 300 * dt);
+  }
+
+  const movement = kokkyX - previousX;
+  const moving = Math.abs(movement) > 0.1;
+  runTime = moving ? runTime + dt : 0;
+  const frame = moving ? 1 + Math.floor(runTime / 0.12) % 2 : 0;
+
+  const previousStarBottom = star.y + star.radius;
+  star.y += Math.min(150 + score * 7, 340) * dt;
+
+  const crossedBasket = previousStarBottom <= basketY && star.y + star.radius >= basketY;
+  if (crossedBasket && Math.abs(star.x - kokkyX) <= basketHalfWidth) {
+    score++;
+    scoreDisplay.textContent = score;
+    resetStar();
+  } else if (star.y - star.radius > height) {
+    resetStar();
+  }
+
+  ctx.clearRect(0, 0, width, height);
+  drawStar();
+
+  ctx.save();
+  ctx.translate(kokkyX, kokkyTop);
+  if (moving && movement < 0) ctx.scale(-1, 1);
+  ctx.drawImage(
+    kokkySheet, frame * frameSize, 0, frameSize, frameSize,
+    -kokkySize / 2, 0, kokkySize, kokkySize
+  );
+  ctx.restore();
+
+  requestAnimationFrame(animate);
+}
+
+const kokkySheet = new Image();
+kokkySheet.onload = () => {
+  resetStar();
+  requestAnimationFrame(animate);
+};
+kokkySheet.onerror = () => {
+  ctx.fillStyle = "#fff5e2";
+  ctx.font = "16px system-ui";
+  ctx.textAlign = "center";
+  ctx.fillText("Could not load kokky-sprites.png", width / 2, height / 2);
+};
+kokkySheet.src = "./kokky-sprites.png";
