@@ -148,3 +148,11 @@ main {
   opacity: 0.5;
   cursor: default;
 }
+
+#titleLogo:not([hidden]) {
+  display: block;
+  width: auto;
+  max-width: 95%;
+  max-height: 110px;
+  margin: 0 auto 12px;
+}
