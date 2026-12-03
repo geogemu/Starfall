@@ -18,6 +18,26 @@
   &nbsp;·&nbsp;
   Best: <span id="best">0</span>
 </div>
+    
+    <button id="changePlayerBtn" type="button" hidden>Change Player</button>
+
+<dialog id="playerPicker" aria-labelledby="pickerTitle">
+  <h2 id="pickerTitle">Choose your player</h2>
+
+  <div id="teamGrid">
+    <button type="button" data-team="R">Red</button>
+    <button type="button" data-team="G">Green</button>
+    <button type="button" data-team="Y">Yellow</button>
+    <button type="button" data-team="B">Blue</button>
+    <button type="button" data-team="Guest">Guest</button>
+    <button type="button" data-team="Dev">Devs</button>
+  </div>
+
+  <div id="idList"></div>
+  <p id="playerPreview" aria-live="polite"></p>
+  <button id="playBtn" type="button" disabled>Play</button>
+</dialog>
+    
 </main>
 </body>
 </html>
