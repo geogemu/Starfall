@@ -4,38 +4,24 @@
 
 body {
   margin: 0;
-  padding: 16px;
   background: #120e20;
   color: #fff5e2;
   font-family: system-ui, sans-serif;
-  text-align: center;
 }
 
 main {
+  position: relative;
   width: 100%;
   max-width: 480px;
+  height: 100vh;
+  height: 100dvh;
   margin: 0 auto;
-}
-
-h1 {
-  margin: 0;
-  color: #ffd966;
-}
-
-p {
-  margin: 8px 0;
-}
-
-#score {
-  color: #ffd966;
-  font-weight: bold;
 }
 
 #game {
   display: block;
   width: 100%;
-  aspect-ratio: 2 / 3;
-  height: auto;
+  height: 100%;
   background: linear-gradient(
     to bottom,
     #1a1333 0%,
@@ -43,7 +29,20 @@ p {
     #b61f3f 85%,
     #79152c 100%
   );
-  border: 2px solid #b98d47;
-  border-radius: 12px;
   touch-action: none;
+}
+
+#scoreRow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 10px;
+  text-align: center;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+#score {
+  color: #ffd966;
 }
