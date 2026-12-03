@@ -23,7 +23,7 @@
 
 <dialog id="playerPicker" aria-labelledby="pickerTitle">
   <img id="titleLogo" src="./starfall-logo.png" alt="Starfall">
-  <h2 id="pickerTitle">Choose your player</h2>
+  <h2 id="pickerTitle">Select Player</h2>
 
   <div id="teamGrid">
     <button type="button" data-team="R">Red</button>
@@ -33,10 +33,11 @@
     <button type="button" data-team="Guest">Guest</button>
     <button type="button" data-team="Dev">Devs</button>
   </div>
-
+  
+  <p id="idPrompt" hidden>Choose ID</p>
   <div id="idList"></div>
   <p id="playerPreview" aria-live="polite"></p>
-  <button id="playBtn" type="button" disabled>Play</button>
+  <button id="playBtn" type="button" disabled>Play!</button>
 </dialog>
     
 </main>
