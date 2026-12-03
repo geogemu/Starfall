@@ -4,6 +4,16 @@ const scoreDisplay = document.getElementById("score");
 
 const width = canvas.width;
 const height = canvas.height;
+function resizeCanvas() {
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(canvas.clientWidth * pixelRatio);
+  canvas.height = Math.round(canvas.clientHeight * pixelRatio);
+  ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+}
+
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
 const frameSize = 724;
 const kokkySize = 96;
 const kokkyTop = height - kokkySize - 12;
