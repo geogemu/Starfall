@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400&display=swap");
 * {
   box-sizing: border-box;
 }
@@ -8,7 +8,7 @@ body {
   background: #120e20;
   color: #fff5e2;
   font-family: "Barlow Condensed", sans-serif;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 main {
@@ -157,4 +157,13 @@ main {
   max-width: 95%;
   max-height: 110px;
   margin: 0 auto 12px;
+}
+
+h1, h2, strong, #scoreRow, #score, #best, #playerPicker button {
+  font-weight: 400;
+}
+
+#teamGrid [data-team="R"],
+#teamGrid [data-team="B"] {
+  color: #fff;
 }
