@@ -12,7 +12,8 @@ body {
 }
 
 main {
-  max-width: 360px;
+  width: 100%;
+  max-width: 480px;
   margin: 0 auto;
 }
 
@@ -33,6 +34,7 @@ p {
 #game {
   display: block;
   width: 100%;
+  aspect-ratio: 2 / 3;
   height: auto;
   background: linear-gradient(
     to bottom,
