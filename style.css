@@ -43,6 +43,6 @@ main {
   pointer-events: none;
 }
 
-#score {
+#score, #best {
   color: #ffd966;
 }
