@@ -2,9 +2,95 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const scoreDisplay = document.getElementById("score");
 const bestDisplay = document.getElementById("best");
-const bestScoreKey = "starfallBestScore";
-let bestScore = Number(localStorage.getItem(bestScoreKey)) || 0;
-bestDisplay.textContent = bestScore;
+const scoresKey = "starfallPlayerScores";
+const playerScores = JSON.parse(localStorage.getItem(scoresKey) || "{}");
+let playerId = "";
+let bestScore = 0;
+let animationFrameId = null;
+
+const playerPicker = document.getElementById("playerPicker");
+const changePlayerBtn = document.getElementById("changePlayerBtn");
+const teamButtons = document.querySelectorAll("#teamGrid [data-team]");
+const idList = document.getElementById("idList");
+const playerPreview = document.getElementById("playerPreview");
+const playBtn = document.getElementById("playBtn");
+
+const TEAM_IDS = {
+  R: ["4", "6", "10", "21", "25", "28", "30", "34", "35", "38", "A", "B"],
+  G: ["2", "13", "14", "15", "18", "20", "24", "26", "31", "37", "A", "B"],
+  Y: ["3", "5", "7", "8", "9", "19", "22", "32", "39", "40", "A", "B"],
+  B: ["1", "11", "12", "16", "17", "23", "27", "29", "33", "36", "A", "B"],
+  Guest: ["0"],
+  Dev: ["G", "S", "J"]
+};
+
+const ALT_LABELS = { A: "α (ALT)", B: "β (ALT)" };
+let pendingPlayerId = "";
+
+function openPlayerPicker() {
+  cancelAnimationFrame(animationFrameId);
+  keys.ArrowLeft = false;
+  keys.ArrowRight = false;
+
+  if (activePointer !== null && canvas.hasPointerCapture(activePointer)) {
+    canvas.releasePointerCapture(activePointer);
+  }
+  activePointer = null;
+  targetX = null;
+
+  pendingPlayerId = "";
+  idList.replaceChildren();
+  playerPreview.textContent = "";
+  playBtn.disabled = true;
+  teamButtons.forEach(button => button.setAttribute("aria-pressed", "false"));
+  playerPicker.showModal();
+}
+
+teamButtons.forEach(teamButton => {
+  teamButton.addEventListener("click", () => {
+    teamButtons.forEach(button => {
+      button.setAttribute("aria-pressed", String(button === teamButton));
+    });
+
+    const team = teamButton.dataset.team;
+    pendingPlayerId = "";
+    playerPreview.textContent = "";
+    playBtn.disabled = true;
+    idList.replaceChildren();
+
+    for (const id of TEAM_IDS[team]) {
+      const button = document.createElement("button");
+      const label = team === "Guest" ? "Guest" : (ALT_LABELS[id] || id);
+      button.type = "button";
+      button.textContent = label;
+      button.setAttribute("aria-pressed", "false");
+
+      button.addEventListener("click", () => {
+        for (const choice of idList.children) {
+          choice.setAttribute("aria-pressed", String(choice === button));
+        }
+        pendingPlayerId = team === "Guest" ? "Guest" : `${team}-${label}`;
+        playerPreview.textContent = pendingPlayerId;
+        playBtn.disabled = false;
+      });
+
+      idList.appendChild(button);
+    }
+  });
+});
+
+changePlayerBtn.addEventListener("click", openPlayerPicker);
+playerPicker.addEventListener("cancel", event => event.preventDefault());
+
+playBtn.addEventListener("click", () => {
+  if (!pendingPlayerId) return;
+  playerId = pendingPlayerId;
+  bestScore = playerScores[playerId] ?? 0;
+  bestDisplay.textContent = bestScore;
+  playerPicker.close();
+  changePlayerBtn.hidden = false;
+  restartRound();
+});
 
 const width = canvas.width;
 const height = canvas.height;
@@ -188,7 +274,8 @@ function animate(now) {
     if (score > bestScore) {
   bestScore = score;
   bestDisplay.textContent = bestScore;
-  localStorage.setItem(bestScoreKey, String(bestScore));
+  playerScores[playerId] = bestScore;
+localStorage.setItem(scoresKey, JSON.stringify(playerScores));
 }
     if (score === 10) resetComet();
     scoreDisplay.textContent = score;
@@ -248,14 +335,11 @@ if (score >= 10) drawComet();
   );
   ctx.restore();
 
-  requestAnimationFrame(animate);
+  animationFrameId = requestAnimationFrame(animate);
 }
 
 const kokkySheet = new Image();
-kokkySheet.onload = () => {
-  resetStar();
-  requestAnimationFrame(animate);
-};
+kokkySheet.onload = openPlayerPicker;
 kokkySheet.onerror = () => {
   ctx.fillStyle = "#fff5e2";
   ctx.font = "16px system-ui";
