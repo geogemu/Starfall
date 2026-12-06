@@ -330,6 +330,15 @@ if (score >= 10) drawComet();
   
   ctx.save();
   ctx.translate(kokkyX, kokkyTop);
+  
+  if (!moving && !gameOver) {
+  const breath = (1 - Math.cos(performance.now() * 2 * Math.PI / 2000)) / 2;
+  const stretch = 1 + breath * 0.012;
+
+  ctx.translate(0, kokkySize);
+  ctx.scale(1, stretch);
+  ctx.translate(0, -kokkySize);
+}
   if (moving && movement < 0) ctx.scale(-1, 1);
   ctx.drawImage(
     kokkySheet, frame * frameSize, 0, frameSize, frameSize,
