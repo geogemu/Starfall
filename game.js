@@ -1,5 +1,6 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+canvas.style.background = 'url("./starfall-background.png") center / 100% 100% no-repeat';
 const scoreDisplay = document.getElementById("score");
 const bestDisplay = document.getElementById("best");
 const scoresKey = "starfallPlayerScores";
