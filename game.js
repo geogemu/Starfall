@@ -306,7 +306,7 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
 
   if (gameOver) {
   if (hitSprite.complete && hitSprite.naturalWidth > 0) {
-    const hitSize = kokkySize * 1.0;
+    const hitSize = kokkySize * 1.05;
     const feetY = kokkyTop + kokkySize * 0.95;
     ctx.drawImage(
       hitSprite,
