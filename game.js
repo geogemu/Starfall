@@ -109,7 +109,7 @@ window.addEventListener("resize", resizeCanvas);
 
 const frameSize = 724;
 const kokkySize = 96;
-const kokkyTop = height - kokkySize - 12;
+const kokkyTop = height * 0.76 - kokkySize * 0.95;
 const basketY = kokkyTop + kokkySize * 0.10;
 const basketHalfWidth = kokkySize * 0.26;
 
