@@ -279,6 +279,12 @@ function animate(now) {
   bestDisplay.textContent = bestScore;
   playerScores[playerId] = bestScore;
 localStorage.setItem(scoresKey, JSON.stringify(playerScores));
+        const scoredPlayerId = playerId;
+  const scoredBest = bestScore;
+
+  import("./online-scores.js")
+    .then(({ submitOnlineScore }) => submitOnlineScore(scoredPlayerId, scoredBest))
+    .catch((error) => console.warn("Online score could not be saved:", error));
 }
     if (score === 10) resetComet();
     scoreDisplay.textContent = score;
