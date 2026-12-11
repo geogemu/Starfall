@@ -23,12 +23,12 @@
     const button = document.getElementById("signIn");
     const status = document.getElementById("status");
 
-    button.addEventListener("click", async () => {
-      button.disabled = true;
-      status.textContent = "";
+    button.hidden = true;
+
+    async function loadRankings() {
+      status.textContent = "Loading rankings…";
 
       try {
-        await signInWithPopup(auth, new GoogleAuthProvider());
      const db = getFirestore();
      const scores = await getDocs(collection(db, "starfallScores"));
 
@@ -69,11 +69,37 @@
           status.after(table);
         }
       } catch (error) {
+        status.textContent = `Could not load rankings (${error.code || "unknown error"}).`;
+        button.hidden = false;
+        return;
+      }
+
+      if (document.getElementById("onlineScoreTable")) {
+        status.textContent = "";
+      }
+    }
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        button.hidden = true;
+        await loadRankings();
+      } catch (error) {
         status.textContent = `Sign-in failed (${error.code || "unknown error"}).`;
       } finally {
         button.disabled = false;
       }
     });
+
+    await auth.authStateReady();
+
+    if (auth.currentUser) {
+      await loadRankings();
+    } else {
+      button.hidden = false;
+    }
   </script>
 </body>
 </html>
