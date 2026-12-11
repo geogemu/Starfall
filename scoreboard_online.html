@@ -13,6 +13,7 @@
     <p id="status" role="status"></p>
   </main>
 
+  <script src="./ranks.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
@@ -50,7 +51,7 @@
           table.style.width = "100%";
 
           const header = table.createTHead().insertRow();
-          for (const label of ["Rank", "Player", "Best Score"]) {
+          for (const label of ["Rank", "Player", "Best Score", "Title"]) {
             const cell = document.createElement("th");
             cell.scope = "col";
             cell.textContent = label;
@@ -63,6 +64,12 @@
             row.insertCell().textContent = index + 1;
             row.insertCell().textContent = playerId;
             row.insertCell().textContent = score;
+                     let title = "—";
+         for (const rank of STARFALL_RANKS) {
+           if (score < rank.score) break;
+           title = rank.name;
+         }
+         row.insertCell().textContent = title;
           }
 
           document.getElementById("onlineScoreTable")?.remove();
