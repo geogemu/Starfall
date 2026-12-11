@@ -16,7 +16,7 @@
     #scoreTable th,
     #scoreTable td {
       padding: 10px 6px;
-      text-align: left;
+      text-align: center;
     }
 
     #scoreTable th {
@@ -26,11 +26,6 @@
 
     #scoreTable td {
       border-top: 1px solid #3e2d67;
-    }
-
-    #scoreTable th:nth-child(3),
-    #scoreTable td:nth-child(3) {
-      text-align: right;
     }
 
     #playerScores td:first-child {
@@ -51,13 +46,13 @@
   </style>
 </head>
 <body style="min-height: 100vh; background: linear-gradient(180deg, #8060bc 0%, #482e94 32%, #1b0155 78%); color: #fff;">
-  <section style="max-width: 480px; margin: 0 auto; padding: 20px;">
+  <section style="max-width: 480px; margin: 0 auto; padding: 20px; text-align: center;">
     <h1>Local Scoreboard</h1>
     <p id="emptyScores">No player scores yet.</p>
         <table id="scoreTable" style="width: 100%;">
       <thead>
         <tr>
-          <th scope="col">#</th>
+          <th scope="col">Rank</th>
           <th scope="col">Player</th>
           <th scope="col">Best Score</th>
           <th scope="col">Title</th>
