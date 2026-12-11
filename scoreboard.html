@@ -10,22 +10,43 @@
   <section style="max-width: 480px; margin: 0 auto; padding: 20px;">
     <h1>Local Scoreboard</h1>
     <p id="emptyScores">No player scores yet.</p>
-    <ol id="playerScores"></ol>
+        <table id="scoreTable" style="width: 100%;">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Player</th>
+          <th scope="col">Best Score</th>
+          <th scope="col">Title</th>
+        </tr>
+      </thead>
+      <tbody id="playerScores"></tbody>
+    </table>
     <a href="./index.html" style="color: #ffd966;">Back to Starfall</a>
   </section>
 
+    <script src="./ranks.js"></script>
   <script>
    const scores = JSON.parse(localStorage.getItem("starfallPlayerScores") || "{}");
 const entries = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-const list = document.getElementById("playerScores");
+    const table = document.getElementById("scoreTable");
+    const rows = document.getElementById("playerScores");
 
-document.getElementById("emptyScores").hidden = entries.length > 0;
+    table.hidden = entries.length === 0;
+    document.getElementById("emptyScores").hidden = entries.length > 0;
 
-for (const [player, score] of entries) {
-  const item = document.createElement("li");
-  item.textContent = `${player} — ${score}`;
-  list.appendChild(item);
-}
+    for (const [index, [player, score]] of entries.entries()) {
+      let title = "—";
+
+      for (const rank of STARFALL_RANKS) {
+        if (score < rank.score) break;
+        title = rank.name;
+      }
+
+      const row = rows.insertRow();
+      for (const value of [index + 1, player, score, title]) {
+        row.insertCell().textContent = value;
+      }
+    }
   </script>
 </body>
 </html>
