@@ -5,6 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Starfall Local Scoreboard</title>
   <link rel="stylesheet" href="./style.css">
+    <style>
+    #scoreTable {
+      margin: 12px 0 20px;
+      border-collapse: collapse;
+      background: #1c0b43;
+      font-size: 0.9rem;
+    }
+
+    #scoreTable th,
+    #scoreTable td {
+      padding: 10px 6px;
+      text-align: left;
+    }
+
+    #scoreTable th {
+      background: #302061;
+      color: #eee5ff;
+    }
+
+    #scoreTable td {
+      border-top: 1px solid #3e2d67;
+    }
+
+    #scoreTable th:nth-child(3),
+    #scoreTable td:nth-child(3) {
+      text-align: right;
+    }
+
+    #playerScores td:first-child {
+      font-weight: bold;
+    }
+
+    #playerScores tr:nth-child(1) td:first-child {
+      color: #ffd966;
+    }
+
+    #playerScores tr:nth-child(2) td:first-child {
+      color: #dde4f0;
+    }
+
+    #playerScores tr:nth-child(3) td:first-child {
+      color: #e7ab83;
+    }
+  </style>
 </head>
 <body style="min-height: 100vh; background: linear-gradient(180deg, #482e94 0%, #1b0155 100%); color: #fff;">
   <section style="max-width: 480px; margin: 0 auto; padding: 20px;">
