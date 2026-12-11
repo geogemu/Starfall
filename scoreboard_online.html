@@ -16,6 +16,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+    import { collection, getDocs, getFirestore } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
     import { firebaseConfig } from "./firebase-config.js";
 
     const auth = getAuth(initializeApp(firebaseConfig));
@@ -28,7 +29,12 @@
 
       try {
         await signInWithPopup(auth, new GoogleAuthProvider());
-        status.textContent = "Signed in. Rankings will appear here once connected.";
+     const db = getFirestore();
+     const scores = await getDocs(collection(db, "starfallScores"));
+
+     status.textContent = scores.empty
+       ? "Scoreboard connected. No online scores yet."
+       : `Scoreboard connected. ${scores.size} score records found.`;
       } catch (error) {
         status.textContent = `Sign-in failed (${error.code || "unknown error"}).`;
       } finally {
