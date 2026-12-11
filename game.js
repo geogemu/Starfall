@@ -89,6 +89,14 @@ playBtn.addEventListener("click", () => {
   if (!pendingPlayerId) return;
   playerId = pendingPlayerId;
   bestScore = playerScores[playerId] ?? 0;
+    if (bestScore > 0) {
+    const selectedPlayerId = playerId;
+    const savedBest = bestScore;
+
+    import("./online-scores.js")
+      .then(({ submitOnlineScore }) => submitOnlineScore(selectedPlayerId, savedBest))
+      .catch((error) => console.warn("Saved score could not be synced:", error));
+  }
   bestDisplay.textContent = bestScore;
   playerPicker.close();
   changePlayerBtn.hidden = false;
