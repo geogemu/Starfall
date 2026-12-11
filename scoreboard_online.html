@@ -32,9 +32,42 @@
      const db = getFirestore();
      const scores = await getDocs(collection(db, "starfallScores"));
 
-     status.textContent = scores.empty
-       ? "Scoreboard connected. No online scores yet."
-       : `Scoreboard connected. ${scores.size} score records found.`;
+            const bestByPlayer = new Map();
+
+        for (const record of scores.docs) {
+          const { playerId, score } = record.data();
+          const previousBest = bestByPlayer.get(playerId) ?? 0;
+          bestByPlayer.set(playerId, Math.max(previousBest, score));
+        }
+
+        const rankings = [...bestByPlayer].sort((a, b) => b[1] - a[1]);
+
+        if (rankings.length === 0) {
+          status.textContent = "No online scores yet.";
+        } else {
+          const table = document.createElement("table");
+          table.id = "onlineScoreTable";
+          table.style.width = "100%";
+
+          const header = table.createTHead().insertRow();
+          for (const label of ["Rank", "Player", "Best Score"]) {
+            const cell = document.createElement("th");
+            cell.scope = "col";
+            cell.textContent = label;
+            header.appendChild(cell);
+          }
+
+          const body = table.createTBody();
+          for (const [index, [playerId, score]] of rankings.entries()) {
+            const row = body.insertRow();
+            row.insertCell().textContent = index + 1;
+            row.insertCell().textContent = playerId;
+            row.insertCell().textContent = score;
+          }
+
+          document.getElementById("onlineScoreTable")?.remove();
+          status.after(table);
+        }
       } catch (error) {
         status.textContent = `Sign-in failed (${error.code || "unknown error"}).`;
       } finally {
