@@ -47,7 +47,8 @@
 </head>
 <body style="min-height: 100vh; background: linear-gradient(180deg, #1b0155 0%, #280b72 60%, #482e94 100%); color: #fff;">
   <main style="max-width: 480px; margin: 0 auto; padding: 20px; text-align: center;">
-    <h1>Online Scoreboard</h1>
+    <h1>Starfall – Online Scoreboard</h1>
+    <p>Top 15 overall scores.</p>
     <button type="button" id="signIn">Sign in with Google</button>
     <p id="status" role="status"></p>
     <a href="./index.html" style="color: #ffd966;">Back to Starfall</a>
@@ -81,7 +82,9 @@
           bestByPlayer.set(playerId, Math.max(previousBest, score));
         }
 
-        const rankings = [...bestByPlayer].sort((a, b) => b[1] - a[1]);
+          const rankings = [...bestByPlayer]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 15);
 
         if (rankings.length === 0) {
           status.textContent = "No online scores yet.";
