@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Starfall Online Scoreboard</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body style="min-height: 100vh; background: linear-gradient(180deg, #1b0155 0%, #280b72 60%, #482e94 100%); color: #fff;">
+  <main style="max-width: 480px; margin: 0 auto; padding: 20px; text-align: center;">
+    <h1>Online Scoreboard</h1>
+    <button type="button" id="signIn">Sign in with Google</button>
+    <p id="status" role="status"></p>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const auth = getAuth(initializeApp(firebaseConfig));
+    const button = document.getElementById("signIn");
+    const status = document.getElementById("status");
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      status.textContent = "";
+
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        status.textContent = "Signed in. Rankings will appear here once connected.";
+      } catch (error) {
+        status.textContent = `Sign-in failed (${error.code || "unknown error"}).`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
