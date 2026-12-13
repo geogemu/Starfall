@@ -77,17 +77,25 @@ const entries = Object.entries(scores).sort((a, b) => b[1] - a[1]);
     table.hidden = entries.length === 0;
     document.getElementById("emptyScores").hidden = entries.length > 0;
 
-    for (const [index, [player, score]] of entries.entries()) {
-      let title = "—";
+      for (const [index, [player, score]] of entries.entries()) {
+      let earnedRank = null;
 
       for (const rank of STARFALL_RANKS) {
         if (score < rank.score) break;
-        title = rank.name;
+        earnedRank = rank;
       }
 
       const row = rows.insertRow();
-      for (const value of [index + 1, player, score, title]) {
+      for (const value of [index + 1, player, score]) {
         row.insertCell().textContent = value;
+      }
+
+      const titleCell = row.insertCell();
+      titleCell.textContent = earnedRank?.name ?? "—";
+
+      if (earnedRank) {
+        titleCell.style.color = earnedRank.color;
+        titleCell.style.textShadow = earnedRank.glow;
       }
     }
   </script>
