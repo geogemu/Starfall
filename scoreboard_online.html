@@ -107,12 +107,20 @@
             row.insertCell().textContent = index + 1;
             row.insertCell().textContent = playerId;
             row.insertCell().textContent = score;
-                     let title = "—";
-         for (const rank of STARFALL_RANKS) {
-           if (score < rank.score) break;
-           title = rank.name;
-         }
-         row.insertCell().textContent = title;
+            let earnedRank = null;
+
+            for (const rank of STARFALL_RANKS) {
+              if (score < rank.score) break;
+              earnedRank = rank;
+            }
+
+            const titleCell = row.insertCell();
+            titleCell.textContent = earnedRank?.name ?? "—";
+
+            if (earnedRank) {
+              titleCell.style.color = earnedRank.color;
+              titleCell.style.textShadow = earnedRank.glow;
+            }
           }
 
           document.getElementById("onlineScoreTable")?.remove();
