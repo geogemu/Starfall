@@ -142,6 +142,8 @@ let gameOver = false;
 
 const hitSprite = new Image();
 hitSprite.src = "./kokky-comet-hit.png";
+const outOfLivesSprite = new Image();
+outOfLivesSprite.src = "./kokky-out-of-lives.png";
 
 function restartRound() {
   gameOver = false;
@@ -441,11 +443,13 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
   ctx.restore();
   
   if (gameOver) {
-  if (hitSprite.complete && hitSprite.naturalWidth > 0) {
+    const gameOverSprite = lives === 0 ? outOfLivesSprite : hitSprite;
+
+  if (gameOverSprite.complete && gameOverSprite.naturalWidth > 0) {
     const hitSize = kokkySize * 1.05;
     const feetY = kokkyTop + kokkySize * 0.95;
     ctx.drawImage(
-      hitSprite,
+      gameOverSprite,
       kokkyX - hitSize / 2,
       feetY - hitSize * 0.94,
       hitSize,
