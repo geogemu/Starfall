@@ -149,14 +149,26 @@ function restartRound() {
   targetX = null;
   previousTime = null;
   runTime = 0;
+  starDrops = 0;
+  cometActive = false;
   resetStar();
-  resetComet();
   requestAnimationFrame(animate);
 }
 
-function resetComet() {
-  comet.x = 24 + Math.random() * (width - 48);
-  comet.y = -90 - Math.random() * 110;
+let starDrops = 0;
+let cometActive = false;
+
+function maybeSpawnComet() {
+  if (starDrops <= 2 || cometActive || Math.random() >= 0.35) return;
+
+  const paired = Math.random() < 2 / 3;
+  const offset = Math.random() < 0.5 ? -12 : 12;
+
+  comet.x = paired
+    ? Math.max(24, Math.min(width - 24, star.x + offset))
+    : 24 + Math.random() * (width - 48);
+  comet.y = paired ? -comet.radius - 18 : -comet.radius - 60;
+  cometActive = true;
 }
 
 function drawComet() {
@@ -242,6 +254,8 @@ function resetStar() {
   const margin = star.radius + 8;
   star.x = margin + Math.random() * (width - margin * 2);
   star.y = -star.radius;
+  starDrops++;
+  maybeSpawnComet();
 }
 
 function drawStar() {
@@ -346,7 +360,7 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
     .then(({ submitOnlineScore }) => submitOnlineScore(scoredPlayerId, scoredBest))
     .catch((error) => console.warn("Online score could not be saved:", error));
 }
-    if (score === 10) resetComet();
+
     scoreDisplay.textContent = score;
     resetStar();
     } else if (star.y - star.radius > height) {
@@ -358,9 +372,9 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
     }
   }
 
-  if (score >= 10) {
+  if (cometActive && !gameOver) {
   const previousCometBottom = comet.y + comet.radius;
-  comet.y += Math.min(185 + score * 5, 360) * dt;
+  comet.y += starFallSpeed * dt;
 
   const crossedBasket =
     previousCometBottom <= basketY && comet.y + comet.radius >= basketY;
@@ -368,7 +382,7 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
   if (crossedBasket && Math.abs(comet.x - kokkyX) <= basketHalfWidth) {
     gameOver = true;
   } else if (comet.y - comet.radius > height) {
-    resetComet();
+    cometActive = false;
   }
 }
   
@@ -410,7 +424,7 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
     return;
 }
 
-if (score >= 10) drawComet();
+if (cometActive) drawComet();
   
   ctx.save();
   ctx.translate(kokkyX, kokkyTop);
