@@ -279,8 +279,27 @@ function resetStar() {
   maybeSpawnComet();
 }
 
+const starSprite = new Image();
+starSprite.src = "./starfall-star.png";
+
 function drawStar() {
+  if (starSprite.complete && starSprite.naturalWidth > 0) {
+    const size = star.radius * 2.5;
+
+    ctx.save();
+    ctx.translate(star.x, star.y);
+
+    if (!reducedMotion.matches) {
+      ctx.rotate(Math.sin(star.y / 60) * 0.21);
+    }
+
+    ctx.drawImage(starSprite, -size / 2, -size / 2, size, size);
+    ctx.restore();
+    return;
+  }
+
   ctx.beginPath();
+  
   for (let point = 0; point < 10; point++) {
     const angle = -Math.PI / 2 + point * Math.PI / 5;
     const radius = point % 2 === 0 ? star.radius : star.radius * 0.46;
