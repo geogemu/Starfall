@@ -400,7 +400,7 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
 
   if (cometActive && !gameOver) {
   const previousCometBottom = comet.y + comet.radius;
-  comet.y += (starFallSpeed - 4) * dt;
+  comet.y += (starFallSpeed - 10) * dt;
 
   const crossedBasket =
     previousCometBottom <= basketY && comet.y + comet.radius >= basketY;
