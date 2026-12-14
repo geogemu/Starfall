@@ -73,7 +73,9 @@ teamButtons.forEach(teamButton => {
           choice.setAttribute("aria-pressed", String(choice === button));
         }
         pendingPlayerId = team === "Guest" ? "Guest" : `${team}-${label}`;
-        playerPreview.textContent = pendingPlayerId;
+          playerPreview.textContent = ALT_LABELS[id]
+          ? `${label[0]}-${team} (ALT)`
+          : pendingPlayerId;
         playBtn.disabled = false;
       });
 
