@@ -9,6 +9,7 @@ let playerId = "";
 let bestScore = 0;
 let lives = 3;
 let starsCaught = 0;
+let dropKind = "star";
 let animationFrameId = null;
 
 const playerPicker = document.getElementById("playerPicker");
@@ -257,7 +258,11 @@ function resetStar() {
   star.x = margin + Math.random() * (width - margin * 2);
   star.y = -star.radius;
   starDrops++;
-  maybeSpawnComet();
+    dropKind = starDrops > 2 && !cometActive && Math.random() < 1 / 20
+    ? "carrot"
+    : "star";
+
+  if (dropKind === "star") maybeSpawnComet();
 }
 
 function drawStar() {
@@ -349,8 +354,12 @@ function animate(now) {
 
   const crossedBasket = previousStarBottom <= basketY && star.y + star.radius >= basketY;
   if (crossedBasket && Math.abs(star.x - kokkyX) <= basketHalfWidth) {
-    score++;
-    starsCaught++;
+    if (dropKind === "carrot") {
+      score += 5;
+    } else {
+      score++;
+      starsCaught++;
+    }
     if (score > bestScore) {
   bestScore = score;
   bestDisplay.textContent = bestScore;
@@ -367,7 +376,7 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
     scoreDisplay.textContent = score;
     resetStar();
     } else if (star.y - star.radius > height) {
-    lives--;
+    if (dropKind === "star") lives--;
     if (lives === 0) {
       gameOver = true;
     } else {
@@ -390,7 +399,16 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
 }
   
   ctx.clearRect(0, 0, width, height);
-  drawStar();
+    if (dropKind === "carrot") {
+    ctx.save();
+    ctx.font = "26px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🥕", star.x, star.y);
+    ctx.restore();
+  } else {
+    drawStar();
+  }
   
   ctx.save();
   ctx.font = "20px sans-serif";
