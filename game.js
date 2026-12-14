@@ -374,7 +374,19 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
   
   ctx.clearRect(0, 0, width, height);
   drawStar();
+  
+  ctx.save();
+  ctx.font = "20px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
 
+  for (let index = 0; index < 3; index++) {
+    ctx.fillStyle = index < lives ? "#ffd966" : "#8b829e";
+    ctx.fillText("★", width / 2 + (index - 1) * 24, height * 0.13);
+  }
+
+  ctx.restore();
+  
   if (gameOver) {
   if (hitSprite.complete && hitSprite.naturalWidth > 0) {
     const hitSize = kokkySize * 1.05;
