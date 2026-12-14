@@ -258,6 +258,51 @@ function drawStar() {
   ctx.stroke();
 }
 
+const cameraFlashSpots = [
+  [0.12, 0.89],
+  [0.29, 0.90],
+  [0.46, 0.90],
+  [0.60, 0.90],
+  [0.77, 0.89],
+  [0.94, 0.89]
+];
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let nextCameraFlashAt = 0;
+let cameraFlashStartedAt = -Infinity;
+let cameraFlashSpot = cameraFlashSpots[0];
+
+function drawCameraFlash(now) {
+  if (reducedMotion.matches) return;
+
+  if (nextCameraFlashAt === 0) {
+    nextCameraFlashAt = now + 3000 + Math.random() * 3000;
+  }
+
+  if (now >= nextCameraFlashAt) {
+    cameraFlashSpot = cameraFlashSpots[
+      Math.floor(Math.random() * cameraFlashSpots.length)
+    ];
+    cameraFlashStartedAt = now;
+    nextCameraFlashAt = now + 3000 + Math.random() * 3000;
+  }
+
+  const fade = 1 - (now - cameraFlashStartedAt) / 180;
+  if (fade <= 0) return;
+
+  const [spotX, spotY] = cameraFlashSpot;
+  const x = spotX * width;
+  const y = spotY * height;
+  const radius = width * 0.035;
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  glow.addColorStop(0, `rgba(255, 255, 255, ${fade * 0.85})`);
+  glow.addColorStop(0.25, `rgba(220, 228, 255, ${fade * 0.35})`);
+  glow.addColorStop(1, "rgba(220, 228, 255, 0)");
+
+  ctx.save();
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  ctx.restore();
+}
 function animate(now) {
   const dt = previousTime === null ? 0 : Math.min((now - previousTime) / 1000, 0.05);
   previousTime = now;
@@ -361,6 +406,7 @@ if (score >= 10) drawComet();
   );
   ctx.restore();
 
+  drawCameraFlash(now);
   animationFrameId = requestAnimationFrame(animate);
 }
 
