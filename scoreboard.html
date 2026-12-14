@@ -86,7 +86,7 @@ const entries = Object.entries(scores).sort((a, b) => b[1] - a[1]);
       }
 
       const row = rows.insertRow();
-      for (const value of [index + 1, player, score]) {
+      for (const value of [index + 1, formatScoreboardPlayer(player), score]) {
         row.insertCell().textContent = value;
       }
 
