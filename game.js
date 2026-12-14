@@ -285,11 +285,72 @@ starSprite.src = "./starfall-star.png";
 function drawStar() {
   if (starSprite.complete && starSprite.naturalWidth > 0) {
     const size = star.radius * 2.5;
+    const time = performance.now() / 1000;
 
     ctx.save();
     ctx.translate(star.x, star.y);
 
     if (!reducedMotion.matches) {
+      // Pulsing golden aura
+      const pulse = 1 + Math.sin(time * 5) * 0.12;
+      const glowRadius = star.radius * 1.8 * pulse;
+
+      const glow = ctx.createRadialGradient(
+        0, 0, 0, 0, 0, glowRadius
+      );
+
+      glow.addColorStop(0, "rgba(255, 250, 200, 0.65)");
+      glow.addColorStop(0.5, "rgba(255, 215, 80, 0.3)");
+      glow.addColorStop(1, "rgba(255, 190, 40, 0)");
+
+      ctx.fillStyle = glow;
+      ctx.fillRect(
+        -glowRadius, -glowRadius,
+        glowRadius * 2, glowRadius * 2
+      );
+
+      // Glitter trail
+      for (let i = 0; i < 10; i++) {
+        const progress = (time * 2.2 + i * 0.1) % 1;
+        const x = Math.sin(i * 17.3) * 13 * progress;
+        const y = -progress * 58;
+        const opacity = 1 - progress;
+        const glitterSize = 0.6 + (i % 3) * 0.5;
+
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = i % 2 === 0 ? "#fff8dc" : "#ffd966";
+
+        ctx.beginPath();
+        ctx.arc(x, y, glitterSize, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Four-point twinkling sparkles
+      for (let i = 0; i < 3; i++) {
+        const angle = i * 2.094 + time * 0.6;
+        const distance = star.radius * 1.2;
+        const x = Math.cos(angle) * distance;
+        const y = Math.sin(angle) * distance;
+        const twinkle = Math.max(0, Math.sin(time * 6 + i * 2.1));
+        const sparkleSize = 5 * twinkle;
+
+        ctx.globalAlpha = twinkle;
+        ctx.fillStyle = "#fffde8";
+
+        ctx.beginPath();
+        ctx.moveTo(x, y - sparkleSize);
+        ctx.lineTo(x + 1, y - 1);
+        ctx.lineTo(x + sparkleSize, y);
+        ctx.lineTo(x + 1, y + 1);
+        ctx.lineTo(x, y + sparkleSize);
+        ctx.lineTo(x - 1, y + 1);
+        ctx.lineTo(x - sparkleSize, y);
+        ctx.lineTo(x - 1, y - 1);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
       ctx.rotate(Math.sin(star.y / 60) * 0.21);
     }
 
