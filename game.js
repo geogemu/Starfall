@@ -324,7 +324,10 @@ function animate(now) {
   const frame = moving ? 1 + Math.floor(runTime / 0.12) % 2 : 0;
 
   const previousStarBottom = star.y + star.radius;
-  star.y += Math.min(150 + score * 7, 340) * dt;
+  const starFallSpeed = score < 10
+  ? 200
+  : Math.min(235 + (score - 10) * 5, 340);
+  star.y += starFallSpeed * dt;
 
   const crossedBasket = previousStarBottom <= basketY && star.y + star.radius >= basketY;
   if (crossedBasket && Math.abs(star.x - kokkyX) <= basketHalfWidth) {
