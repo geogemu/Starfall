@@ -164,12 +164,12 @@ let starDrops = 0;
 let cometActive = false;
 
 function maybeSpawnComet() {
-  const goldenDrop = dropKind === "goldenCarrot";
+  const carrotDrop = dropKind === "carrot" || dropKind === "goldenCarrot";
 
-  if (starDrops <= 2 || cometActive || (!goldenDrop && Math.random() >= 0.35)) return;
+  if (starDrops <= 2 || cometActive || (!carrotDrop && Math.random() >= 0.35)) return;
 
-  const paired = goldenDrop || Math.random() < 2 / 3;
-  const offset = goldenDrop
+  const paired = carrotDrop || Math.random() < 2 / 3;
+  const offset = carrotDrop
     ? (star.x < width / 2 ? 32 : -32)
     : (Math.random() < 0.5 ? -12 : 12);
 
@@ -274,7 +274,7 @@ function resetStar() {
     ? "carrot"
     : "star";
 
-  if (dropKind === "star") maybeSpawnComet();
+  maybeSpawnComet();
 }
 
 function drawStar() {
