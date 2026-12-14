@@ -7,6 +7,7 @@ const scoresKey = "starfallPlayerScores";
 const playerScores = JSON.parse(localStorage.getItem(scoresKey) || "{}");
 let playerId = "";
 let bestScore = 0;
+let lives = 3;
 let animationFrameId = null;
 
 const playerPicker = document.getElementById("playerPicker");
@@ -142,6 +143,7 @@ hitSprite.src = "./kokky-comet-hit.png";
 function restartRound() {
   gameOver = false;
   score = 0;
+  lives = 3;
   scoreDisplay.textContent = score;
   kokkyX = width / 2;
   targetX = null;
@@ -347,8 +349,13 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
     if (score === 10) resetComet();
     scoreDisplay.textContent = score;
     resetStar();
-  } else if (star.y - star.radius > height) {
-    resetStar();
+   } else if (crossedBasket) {
+    lives--;
+    if (lives === 0) {
+      gameOver = true;
+    } else {
+      resetStar();
+    }
   }
 
   if (score >= 10) {
