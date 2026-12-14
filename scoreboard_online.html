@@ -105,7 +105,7 @@
           for (const [index, [playerId, score]] of rankings.entries()) {
             const row = body.insertRow();
             row.insertCell().textContent = index + 1;
-            row.insertCell().textContent = playerId;
+            row.insertCell().textContent = formatScoreboardPlayer(playerId);
             row.insertCell().textContent = score;
             let earnedRank = null;
 
