@@ -8,6 +8,7 @@ const playerScores = JSON.parse(localStorage.getItem(scoresKey) || "{}");
 let playerId = "";
 let bestScore = 0;
 let lives = 3;
+let starsCaught = 0;
 let animationFrameId = null;
 
 const playerPicker = document.getElementById("playerPicker");
@@ -143,6 +144,7 @@ hitSprite.src = "./kokky-comet-hit.png";
 function restartRound() {
   gameOver = false;
   score = 0;
+  starsCaught = 0;
   lives = 3;
   scoreDisplay.textContent = score;
   kokkyX = width / 2;
@@ -340,14 +342,15 @@ function animate(now) {
   const frame = moving ? 1 + Math.floor(runTime / 0.12) % 2 : 0;
 
   const previousStarBottom = star.y + star.radius;
-  const starFallSpeed = score < 10
+  const starFallSpeed = starsCaught < 10
   ? 200
-  : Math.min(235 + (score - 10) * 5, 340);
+  : Math.min(235 + (starsCaught - 10) * 5, 340);
   star.y += starFallSpeed * dt;
 
   const crossedBasket = previousStarBottom <= basketY && star.y + star.radius >= basketY;
   if (crossedBasket && Math.abs(star.x - kokkyX) <= basketHalfWidth) {
     score++;
+    starsCaught++;
     if (score > bestScore) {
   bestScore = score;
   bestDisplay.textContent = bestScore;
