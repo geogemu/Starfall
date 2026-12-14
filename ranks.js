@@ -8,3 +8,6 @@ const STARFALL_RANKS = [
   { score: 500, name: "Star Legend", color: "#ffdf85", glow: "0 0 22px #ffdf85" },
   { score: 1000, name: "Star God", color: "#fff7cc", glow: "0 0 30px #fff7cc" }
 ];
+function formatScoreboardPlayer(playerId) {
+  return playerId.replace(/^([RGBY])-([αβ]) \(ALT\)$/, "$2-$1 (ALT)");
+}
