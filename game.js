@@ -10,6 +10,7 @@ let bestScore = 0;
 let lives = 3;
 let starsCaught = 0;
 let dropKind = "star";
+let nextGoldenCarrotScore = 100;
 let animationFrameId = null;
 
 const playerPicker = document.getElementById("playerPicker");
@@ -146,6 +147,7 @@ function restartRound() {
   gameOver = false;
   score = 0;
   starsCaught = 0;
+  nextGoldenCarrotScore = 100;
   lives = 3;
   scoreDisplay.textContent = score;
   kokkyX = width / 2;
@@ -162,10 +164,14 @@ let starDrops = 0;
 let cometActive = false;
 
 function maybeSpawnComet() {
-  if (starDrops <= 2 || cometActive || Math.random() >= 0.35) return;
+  const goldenDrop = dropKind === "goldenCarrot";
 
-  const paired = Math.random() < 2 / 3;
-  const offset = Math.random() < 0.5 ? -12 : 12;
+  if (starDrops <= 2 || cometActive || (!goldenDrop && Math.random() >= 0.35)) return;
+
+  const paired = goldenDrop || Math.random() < 2 / 3;
+  const offset = goldenDrop
+    ? (star.x < width / 2 ? 32 : -32)
+    : (Math.random() < 0.5 ? -12 : 12);
 
   comet.x = paired
     ? Math.max(24, Math.min(width - 24, star.x + offset))
@@ -258,6 +264,12 @@ function resetStar() {
   star.x = margin + Math.random() * (width - margin * 2);
   star.y = -star.radius;
   starDrops++;
+    if (score >= nextGoldenCarrotScore && !cometActive) {
+    dropKind = "goldenCarrot";
+    nextGoldenCarrotScore += 100;
+    maybeSpawnComet();
+    return;
+  }
     dropKind = starDrops > 2 && !cometActive && Math.random() < 1 / 20
     ? "carrot"
     : "star";
@@ -354,7 +366,9 @@ function animate(now) {
 
   const crossedBasket = previousStarBottom <= basketY && star.y + star.radius >= basketY;
   if (crossedBasket && Math.abs(star.x - kokkyX) <= basketHalfWidth) {
-    if (dropKind === "carrot") {
+      if (dropKind === "goldenCarrot") {
+      lives = Math.min(lives + 1, 3);
+    } else if (dropKind === "carrot") {
       score += 5;
     } else {
       score++;
@@ -399,8 +413,12 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
 }
   
   ctx.clearRect(0, 0, width, height);
-    if (dropKind === "carrot") {
+    if (dropKind === "carrot" || dropKind === "goldenCarrot") {
     ctx.save();
+      if (dropKind === "goldenCarrot") {
+      ctx.shadowColor = "#ffd966";
+      ctx.shadowBlur = 18;
+    }
     ctx.font = "26px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
