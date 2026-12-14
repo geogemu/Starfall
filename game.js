@@ -349,7 +349,7 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
     if (score === 10) resetComet();
     scoreDisplay.textContent = score;
     resetStar();
-   } else if (crossedBasket) {
+    } else if (star.y - star.radius > height) {
     lives--;
     if (lives === 0) {
       gameOver = true;
