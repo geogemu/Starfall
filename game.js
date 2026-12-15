@@ -284,68 +284,69 @@ starSprite.src = "./starfall-star.png";
 
 function drawStar() {
   if (starSprite.complete && starSprite.naturalWidth > 0) {
-    const size = star.radius * 2.5;
+    const size = star.radius * 2;
     const time = performance.now() / 1000;
 
     ctx.save();
     ctx.translate(star.x, star.y);
 
     if (!reducedMotion.matches) {
-      // Pulsing golden aura
-      const pulse = 1 + Math.sin(time * 5) * 0.12;
-      const glowRadius = star.radius * 1.8 * pulse;
+      // Golden light trail
+      const trailLength = 95;
+      const trail = ctx.createLinearGradient(0, -trailLength, 0, 0);
 
-      const glow = ctx.createRadialGradient(
-        0, 0, 0, 0, 0, glowRadius
-      );
+      trail.addColorStop(0, "rgba(255, 215, 60, 0)");
+      trail.addColorStop(0.5, "rgba(255, 215, 60, 0.20)");
+      trail.addColorStop(1, "rgba(255, 235, 100, 0.65)");
 
-      glow.addColorStop(0, "rgba(255, 250, 200, 0.65)");
-      glow.addColorStop(0.5, "rgba(255, 215, 80, 0.3)");
-      glow.addColorStop(1, "rgba(255, 190, 40, 0)");
+      ctx.fillStyle = trail;
+      ctx.beginPath();
+      ctx.moveTo(0, -trailLength);
+      ctx.lineTo(7, 0);
+      ctx.lineTo(-7, 0);
+      ctx.closePath();
+      ctx.fill();
 
-      ctx.fillStyle = glow;
-      ctx.fillRect(
-        -glowRadius, -glowRadius,
-        glowRadius * 2, glowRadius * 2
-      );
+      // Scattered golden glitter
+      for (let i = 0; i < 22; i++) {
+        const progress = (star.y / 110 + i / 22) % 1;
+        if (progress < 0) continue;
 
-      // Glitter trail
-      for (let i = 0; i < 10; i++) {
-        const progress = (time * 2.2 + i * 0.1) % 1;
-        const x = Math.sin(i * 17.3) * 13 * progress;
-        const y = -progress * 58;
-        const opacity = 1 - progress;
-        const glitterSize = 0.6 + (i % 3) * 0.5;
+        const x = Math.sin(i * 19.7) * (4 + progress * 12);
+        const y = -progress * 110;
+        const fade = 1 - progress;
+        const glitterSize = 0.7 + (i % 3) * 0.5;
 
-        ctx.globalAlpha = opacity;
-        ctx.fillStyle = i % 2 === 0 ? "#fff8dc" : "#ffd966";
+        ctx.globalAlpha = fade * 0.95;
+        ctx.fillStyle = i % 3 === 0 ? "#fff9d6" : "#ffda45";
 
         ctx.beginPath();
         ctx.arc(x, y, glitterSize, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Four-point twinkling sparkles
-      for (let i = 0; i < 3; i++) {
-        const angle = i * 2.094 + time * 0.6;
-        const distance = star.radius * 1.2;
-        const x = Math.cos(angle) * distance;
-        const y = Math.sin(angle) * distance;
-        const twinkle = Math.max(0, Math.sin(time * 6 + i * 2.1));
-        const sparkleSize = 5 * twinkle;
+      // Twinkling sparkles along the trail
+      for (let i = 0; i < 6; i++) {
+        const progress = (star.y / 100 + i / 6) % 1;
+        if (progress < 0) continue;
 
-        ctx.globalAlpha = twinkle;
-        ctx.fillStyle = "#fffde8";
+        const x = Math.sin(i * 13.7) * 10;
+        const y = -progress * 100;
+        const twinkle = 0.5 + 0.5 * Math.sin(time * 8 + i * 3);
+        const s = (2 + twinkle * 3) * (1 - progress);
+
+        ctx.globalAlpha = (1 - progress) * twinkle;
+        ctx.fillStyle = "#fff6b0";
 
         ctx.beginPath();
-        ctx.moveTo(x, y - sparkleSize);
-        ctx.lineTo(x + 1, y - 1);
-        ctx.lineTo(x + sparkleSize, y);
-        ctx.lineTo(x + 1, y + 1);
-        ctx.lineTo(x, y + sparkleSize);
-        ctx.lineTo(x - 1, y + 1);
-        ctx.lineTo(x - sparkleSize, y);
-        ctx.lineTo(x - 1, y - 1);
+        ctx.moveTo(x, y - s);
+        ctx.lineTo(x + s * 0.2, y - s * 0.2);
+        ctx.lineTo(x + s, y);
+        ctx.lineTo(x + s * 0.2, y + s * 0.2);
+        ctx.lineTo(x, y + s);
+        ctx.lineTo(x - s * 0.2, y + s * 0.2);
+        ctx.lineTo(x - s, y);
+        ctx.lineTo(x - s * 0.2, y - s * 0.2);
         ctx.closePath();
         ctx.fill();
       }
