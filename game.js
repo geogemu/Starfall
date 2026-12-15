@@ -144,6 +144,7 @@ const star = { x: width / 2, y: -18, radius: 13 };
 
 const comet = { x: 0, y: -100, radius: 15 };
 let gameOver = false;
+let paused = false;
 
 const hitSprite = new Image();
 hitSprite.src = "./kokky-comet-hit.png";
@@ -152,6 +153,7 @@ outOfLivesSprite.src = "./kokky-out-of-lives.png";
 
 function restartRound() {
   gameOver = false;
+  paused = false;
   score = 0;
   starsCaught = 0;
   nextGoldenCarrotScore = 100;
@@ -171,7 +173,7 @@ function restartRound() {
   starDrops = 0;
   cometActive = false;
   resetStar();
-  requestAnimationFrame(animate);
+  animationFrameId = requestAnimationFrame(animate);
 }
 
 let starDrops = 0;
@@ -296,6 +298,10 @@ function moveToPointer(event) {
 }
 
 canvas.addEventListener("pointerdown", event => {
+    if (paused) {
+    resumeGame();
+    return;
+  }
     if (gameOver) {
     restartRound();
     return;
@@ -322,8 +328,12 @@ window.addEventListener("keydown", event => {
   if (event.code === "Space") {
     event.preventDefault();
 
-    if (gameOver && !event.repeat) {
-      restartRound();
+    if (!event.repeat) {
+      if (paused) {
+        resumeGame();
+      } else if (gameOver) {
+        restartRound();
+      }
     }
 
     return;
@@ -341,10 +351,36 @@ window.addEventListener("keyup", event => {
   }
 });
 
-window.addEventListener("blur", () => {
+function resumeGame() {
+  if (!paused || gameOver || playerPicker.open || document.hidden) return;
+
+  paused = false;
+  previousTime = null;
+
+  cancelAnimationFrame(animationFrameId);
+  animationFrameId = requestAnimationFrame(animate);
+}
+
+function pauseGame() {
+  if (gameOver || paused || playerPicker.open || !playerId) return;
+
+  paused = true;
+
   keys.ArrowLeft = false;
   keys.ArrowRight = false;
   targetX = null;
+
+  if (activePointer !== null && canvas.hasPointerCapture(activePointer)) {
+    canvas.releasePointerCapture(activePointer);
+  }
+
+  activePointer = null;
+}
+
+window.addEventListener("blur", pauseGame);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseGame();
 });
 
 function resetStar() {
@@ -377,7 +413,7 @@ goldenCarrotSprite.src = "./starfall-golden-carrot.png";
 function drawCarrot() {
   const golden = dropKind === "goldenCarrot";
   const sprite = golden ? goldenCarrotSprite : carrotSprite;
-  const size = golden ? 34 : 30;
+  const size = golden ? 27 : 21;
   const time = performance.now() / 1000;
 
   ctx.save();
@@ -479,7 +515,7 @@ function drawCarrot() {
 
 function drawStar() {
   if (starSprite.complete && starSprite.naturalWidth > 0) {
-    const size = star.radius * 1.85;
+    const size = 21;
     const time = performance.now() / 1000;
 
     ctx.save();
@@ -827,6 +863,41 @@ function drawAchievement(now) {
 }
 
 function animate(now) {
+    if (paused) {
+    ctx.save();
+
+    // Dim the game
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Pause heading
+    ctx.font = 'bold 40px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "#a975ff";
+    ctx.shadowBlur = 16;
+    ctx.fillText("PAUSED", width / 2, height * 0.25);
+
+    // Resume instructions
+    ctx.shadowBlur = 0;
+    ctx.font = '20px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = "#eee5ff";
+
+    ctx.fillText(
+      "Tap or press Space to resume",
+      width / 2,
+      height * 0.25 + 46,
+      width * 0.9
+    );
+
+    ctx.restore();
+
+    animationFrameId = null;
+    return;
+  }
+  
   const dt = previousTime === null ? 0 : Math.min((now - previousTime) / 1000, 0.05);
   previousTime = now;
 
