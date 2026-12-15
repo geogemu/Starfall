@@ -8,6 +8,9 @@ const playerScores = JSON.parse(localStorage.getItem(scoresKey) || "{}");
 let playerId = "";
 let bestScore = 0;
 let lives = 3;
+let currentRankIndex = -1;
+let achievementRank = null;
+let achievementStart = 0;
 let starsCaught = 0;
 let dropKind = "star";
 let nextGoldenCarrotScore = 100;
@@ -151,6 +154,9 @@ function restartRound() {
   starsCaught = 0;
   nextGoldenCarrotScore = 100;
   lives = 3;
+  currentRankIndex = -1;
+  achievementRank = null;
+  achievementStart = 0;
   scoreDisplay.textContent = score;
   kokkyX = width / 2;
   targetX = null;
@@ -593,6 +599,84 @@ function drawCameraFlash(now) {
   ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   ctx.restore();
 }
+
+function drawAchievement(now) {
+  if (!achievementRank) return;
+
+  const elapsed = Math.max(0, now - achievementStart);
+  const duration = 2000;
+
+  if (elapsed >= duration) {
+    achievementRank = null;
+    return;
+  }
+
+  const fadeIn = Math.min(elapsed / 250, 1);
+  const fadeOut = Math.min((duration - elapsed) / 500, 1);
+  const opacity = Math.min(fadeIn, fadeOut);
+
+  const zoom = reducedMotion.matches
+    ? 1
+    : 0.8 + 0.2 * fadeIn;
+
+  ctx.save();
+  ctx.translate(width / 2, height * 0.28);
+  ctx.scale(zoom, zoom);
+  ctx.globalAlpha = opacity;
+
+  // Golden sparkles
+  if (!reducedMotion.matches) {
+    for (let i = 0; i < 14; i++) {
+      const angle = (i / 14) * Math.PI * 2;
+      const x = Math.cos(angle) * width * 0.36;
+      const y = Math.sin(angle) * 38;
+
+      const twinkle = 0.5 + 0.5 *
+        Math.sin(elapsed * 0.008 + i * 2.4);
+
+      const size = 2 + twinkle * 4;
+
+      ctx.globalAlpha = opacity * twinkle;
+      ctx.fillStyle = "#fff3ad";
+
+      ctx.beginPath();
+      ctx.moveTo(x, y - size);
+      ctx.lineTo(x + size * 0.2, y - size * 0.2);
+      ctx.lineTo(x + size, y);
+      ctx.lineTo(x + size * 0.2, y + size * 0.2);
+      ctx.lineTo(x, y + size);
+      ctx.lineTo(x - size * 0.2, y + size * 0.2);
+      ctx.lineTo(x - size, y);
+      ctx.lineTo(x - size * 0.2, y - size * 0.2);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  // Rank title
+  ctx.globalAlpha = opacity;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.font = 'bold 30px "Barlow Condensed", sans-serif';
+  ctx.shadowColor = achievementRank.color;
+  ctx.shadowBlur = 16;
+  ctx.fillStyle = achievementRank.color;
+
+  ctx.fillText(
+    achievementRank.name.toUpperCase(),
+    0, -10, width * 0.65
+  );
+
+  // Achievement message
+  ctx.font = 'bold 18px "Barlow Condensed", sans-serif';
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = "#fff5d6";
+  ctx.fillText("ACHIEVED!", 0, 17);
+
+  ctx.restore();
+}
+
 function animate(now) {
   const dt = previousTime === null ? 0 : Math.min((now - previousTime) / 1000, 0.05);
   previousTime = now;
@@ -629,6 +713,14 @@ function animate(now) {
     } else {
       score++;
       starsCaught++;
+    }
+    
+        const nextRank = STARFALL_RANKS[currentRankIndex + 1];
+
+    if (nextRank && score >= nextRank.score) {
+      currentRankIndex++;
+      achievementRank = nextRank;
+      achievementStart = performance.now();
     }
     if (score > bestScore) {
   bestScore = score;
@@ -750,6 +842,7 @@ if (cometActive) drawComet();
   ctx.restore();
 
   drawCameraFlash(now);
+  drawAchievement(now);
   animationFrameId = requestAnimationFrame(animate);
 }
 
