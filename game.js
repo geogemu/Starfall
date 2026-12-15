@@ -15,7 +15,7 @@ let catchEffect = null;
 let lifeLostAt = -Infinity;
 let starsCaught = 0;
 let dropKind = "star";
-let nextGoldenCarrotScore = 75;
+let nextGoldenCarrotScore = 50;
 let animationFrameId = null;
 
 const playerPicker = document.getElementById("playerPicker");
@@ -163,7 +163,7 @@ function restartRound() {
   paused = false;
   score = 0;
   starsCaught = 0;
-  nextGoldenCarrotScore = 75;
+  nextGoldenCarrotScore = 50;
   lives = 3;
   currentRankIndex = -1;
   achievementRank = null;
@@ -397,7 +397,7 @@ function maybeSpawnLoneStar() {
     dropKind !== "star" ||
     cometActive ||
     loneStar.active ||
-    Math.random() >= 1 / 15
+    Math.random() >= 1 / 8
   ) return;
 
   const margin = loneStar.radius + 8;
@@ -422,11 +422,11 @@ function resetStar() {
   starDrops++;
     if (score >= nextGoldenCarrotScore && !cometActive) {
     dropKind = "goldenCarrot";
-    nextGoldenCarrotScore += 75;
+    nextGoldenCarrotScore += 50;
     maybeSpawnComet();
     return;
   }
-    dropKind = starDrops > 2 && !cometActive && Math.random() < 1 / 10
+    dropKind = starDrops > 2 && !cometActive && Math.random() < 1 / 7
     ? "carrot"
     : "star";
 
