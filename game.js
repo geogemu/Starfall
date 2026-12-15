@@ -343,6 +343,115 @@ function resetStar() {
 const starSprite = new Image();
 starSprite.src = "./starfall-star.png";
 
+const carrotSprite = new Image();
+carrotSprite.src = "./starfall-carrot.png";
+
+const goldenCarrotSprite = new Image();
+goldenCarrotSprite.src = "./starfall-golden-carrot.png";
+
+function drawCarrot() {
+  const golden = dropKind === "goldenCarrot";
+  const sprite = golden ? goldenCarrotSprite : carrotSprite;
+  const size = golden ? 34 : 30;
+  const time = performance.now() / 1000;
+
+  ctx.save();
+  ctx.translate(star.x, star.y);
+
+  if (!reducedMotion.matches) {
+
+    // Golden Carrot aura
+    if (golden) {
+      const pulse = 1 + Math.sin(time * 6) * 0.12;
+      const radius = 28 * pulse;
+
+      const glow = ctx.createRadialGradient(
+        0, 0, 0, 0, 0, radius
+      );
+
+      glow.addColorStop(0, "rgba(255, 245, 140, 0.8)");
+      glow.addColorStop(0.5, "rgba(255, 210, 30, 0.4)");
+      glow.addColorStop(1, "rgba(255, 180, 0, 0)");
+
+      ctx.fillStyle = glow;
+      ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+    }
+
+    // Glitter trail
+    const particleCount = golden ? 22 : 14;
+    const trailLength = golden ? 105 : 75;
+
+    for (let i = 0; i < particleCount; i++) {
+      const progress =
+        (star.y / trailLength + i / particleCount) % 1;
+
+      if (progress < 0) continue;
+
+      const x = Math.sin(i * 17.3) * (4 + progress * 10);
+      const y = -progress * trailLength;
+      const particleSize = 0.8 + (i % 3) * 0.5;
+
+      ctx.globalAlpha = (1 - progress) * 0.95;
+
+      if (golden) {
+        ctx.fillStyle = i % 2 === 0 ? "#fff7bf" : "#ffd400";
+      } else {
+        ctx.fillStyle = i % 3 === 0 ? "#83e641" : "#ff9829";
+      }
+
+      ctx.beginPath();
+      ctx.arc(x, y, particleSize, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Extra sparkles for the Golden Carrot
+    if (golden) {
+      for (let i = 0; i < 5; i++) {
+        const angle = i * 1.257 + time * 0.7;
+        const x = Math.cos(angle) * 16;
+        const y = Math.sin(angle) * 19;
+        const twinkle = Math.max(0, Math.sin(time * 7 + i * 2));
+        const s = 5 * twinkle;
+
+        ctx.globalAlpha = twinkle;
+        ctx.fillStyle = "#fffde0";
+
+        ctx.beginPath();
+        ctx.moveTo(x, y - s);
+        ctx.lineTo(x + s * 0.2, y - s * 0.2);
+        ctx.lineTo(x + s, y);
+        ctx.lineTo(x + s * 0.2, y + s * 0.2);
+        ctx.lineTo(x, y + s);
+        ctx.lineTo(x - s * 0.2, y + s * 0.2);
+        ctx.lineTo(x - s, y);
+        ctx.lineTo(x - s * 0.2, y - s * 0.2);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.rotate(Math.sin(star.y / 65) * 0.16);
+  }
+
+  if (sprite.complete && sprite.naturalWidth > 0) {
+    ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+  } else {
+    ctx.font = "26px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    if (golden) {
+      ctx.shadowColor = "#ffd966";
+      ctx.shadowBlur = 18;
+    }
+
+    ctx.fillText("🥕", 0, 0);
+  }
+
+  ctx.restore();
+}
+
 function drawStar() {
   if (starSprite.complete && starSprite.naturalWidth > 0) {
     const size = star.radius * 2;
@@ -558,17 +667,8 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
 }
   
   ctx.clearRect(0, 0, width, height);
-    if (dropKind === "carrot" || dropKind === "goldenCarrot") {
-    ctx.save();
-      if (dropKind === "goldenCarrot") {
-      ctx.shadowColor = "#ffd966";
-      ctx.shadowBlur = 18;
-    }
-    ctx.font = "26px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("🥕", star.x, star.y);
-    ctx.restore();
+  if (dropKind === "carrot" || dropKind === "goldenCarrot") {
+    drawCarrot();
   } else {
     drawStar();
   }
