@@ -479,7 +479,7 @@ function drawCarrot() {
 
 function drawStar() {
   if (starSprite.complete && starSprite.naturalWidth > 0) {
-    const size = star.radius * 2;
+    const size = star.radius * 1.85;
     const time = performance.now() / 1000;
 
     ctx.save();
@@ -674,7 +674,7 @@ function drawCatchEffect(now) {
 
   // Floating points
   const rise = reducedMotion.matches ? 0 : progress * 42;
-  const fontSize = text === "+1" ? 16 : 20;
+  const fontSize = text === "+1" ? 16 : 17;
 
   ctx.globalAlpha = fade;
   ctx.font = `bold ${fontSize}px "Barlow Condensed", sans-serif`;
@@ -957,19 +957,13 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
     if (flashing) {
       const intensity = 1 - timeSinceLoss / 400;
 
+      ctx.globalAlpha = intensity * 0.65;
+      ctx.fillStyle = "#ff3030";
+      ctx.beginPath();
+      ctx.arc(x, y, 13, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.globalAlpha = 0.25 + 0.75 * intensity;
-      ctx.shadowColor = "#ff3030";
-      ctx.shadowBlur = 20 * intensity;
-
-      const redGlow = ctx.createRadialGradient(
-        x, y, 0, x, y, 22
-      );
-
-      redGlow.addColorStop(0, `rgba(255, 30, 30, ${intensity})`);
-      redGlow.addColorStop(1, "rgba(255, 0, 0, 0)");
-
-      ctx.fillStyle = redGlow;
-      ctx.fillRect(x - 22, y - 22, 44, 44);
     } else {
       ctx.globalAlpha = index < lives ? 1 : 0.25;
     }
