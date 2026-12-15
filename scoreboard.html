@@ -87,9 +87,14 @@ const entries = Object.entries(scores).sort((a, b) => b[1] - a[1]);
       }
 
       const row = rows.insertRow();
-      for (const value of [index + 1, formatScoreboardPlayer(player), score]) {
-        row.insertCell().textContent = value;
-      }
+
+      row.insertCell().textContent = index + 1;
+
+      const playerCell = row.insertCell();
+      playerCell.textContent = formatScoreboardPlayer(player);
+      playerCell.style.color = getPlayerColor(player);
+
+      row.insertCell().textContent = score;
 
       const titleCell = row.insertCell();
       titleCell.textContent = earnedRank?.name ?? "—";
