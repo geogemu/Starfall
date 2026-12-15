@@ -182,7 +182,68 @@ function maybeSpawnComet() {
   cometActive = true;
 }
 
+const cometSprite = new Image();
+cometSprite.src = "./starfall-comet.png";
 function drawComet() {
+    if (cometSprite.complete && cometSprite.naturalWidth > 0) {
+    const size = comet.radius * 2.9;
+    const time = performance.now() / 1000;
+
+    ctx.save();
+    ctx.translate(comet.x, comet.y);
+
+    if (!reducedMotion.matches) {
+      // Pulsing fiery glow
+      const pulse = 1 + Math.sin(time * 9) * 0.08;
+      const glowRadius = comet.radius * 1.6 * pulse;
+
+      const glow = ctx.createRadialGradient(
+        0, 0, 0, 0, 0, glowRadius
+      );
+
+      glow.addColorStop(0, "rgba(255, 100, 20, 0.65)");
+      glow.addColorStop(0.5, "rgba(255, 45, 0, 0.35)");
+      glow.addColorStop(1, "rgba(255, 0, 0, 0)");
+
+      ctx.fillStyle = glow;
+      ctx.fillRect(
+        -glowRadius, -glowRadius,
+        glowRadius * 2, glowRadius * 2
+      );
+
+      // Burning ember trail
+      for (let i = 0; i < 18; i++) {
+        const progress = (comet.y / 95 + i / 18) % 1;
+        if (progress < 0) continue;
+
+        const x = Math.sin(i * 17.3 + progress * 3) *
+          (4 + progress * 12);
+        const y = -15 - progress * 85;
+        const fade = 1 - progress;
+        const emberSize = 0.7 + (i % 3) * 0.5;
+
+        ctx.globalAlpha = fade * 0.95;
+        ctx.fillStyle = i % 3 === 0 ? "#ffb52e" : "#ff481c";
+
+        ctx.beginPath();
+        ctx.arc(x, y, emberSize, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.drawImage(
+      cometSprite,
+      -size / 2,
+      -size * 0.66,
+      size,
+      size
+    );
+
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.translate(comet.x, comet.y);
 
