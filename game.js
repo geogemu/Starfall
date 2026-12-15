@@ -702,13 +702,13 @@ function drawGameOver() {
   ctx.save();
 
   const centerX = width / 2;
-  const centerY = height * 0.32;
+  const centerY = height * 0.25;
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
   // Game Over heading
-  ctx.font = 'bold 46px "Barlow Condensed", sans-serif';
+  ctx.font = 'bold 40px "Barlow Condensed", sans-serif';
   ctx.fillStyle = "#ffffff";
   ctx.shadowColor = "#a975ff";
   ctx.shadowBlur = 16;
