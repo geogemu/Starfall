@@ -442,9 +442,10 @@ function animate(now) {
   const frame = moving ? 1 + Math.floor(runTime / 0.12) % 2 : 0;
 
   const previousStarBottom = star.y + star.radius;
-  const starFallSpeed = starsCaught < 10
-  ? 200
-  : Math.min(235 + (starsCaught - 10) * 5, 340);
+  const starFallSpeed = Math.min(
+  200 + Math.floor(starsCaught / 10) * 10,
+  300
+);
   star.y += starFallSpeed * dt;
 
   const crossedBasket = previousStarBottom <= basketY && star.y + star.radius >= basketY;
@@ -483,7 +484,7 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
 
   if (cometActive && !gameOver) {
   const previousCometBottom = comet.y + comet.radius;
-  comet.y += (starFallSpeed - 10) * dt;
+  comet.y += (starFallSpeed - 15) * dt;
 
   const crossedBasket =
     previousCometBottom <= basketY && comet.y + comet.radius >= basketY;
@@ -512,13 +513,30 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
   }
   
   ctx.save();
-  ctx.font = "20px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+
+  const lifeSize = 20;
 
   for (let index = 0; index < 3; index++) {
-    ctx.fillStyle = index < lives ? "#ffd966" : "#8b829e";
-    ctx.fillText("★", width / 2 + (index - 1) * 24, height * 0.13);
+    const x = width / 2 + (index - 1) * 25;
+    const y = height * 0.13;
+
+    ctx.globalAlpha = index < lives ? 1 : 0.25;
+
+    if (starSprite.complete && starSprite.naturalWidth > 0) {
+      ctx.drawImage(
+        starSprite,
+        x - lifeSize / 2,
+        y - lifeSize / 2,
+        lifeSize,
+        lifeSize
+      );
+    } else {
+      ctx.font = "20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#ffd966";
+      ctx.fillText("★", x, y);
+    }
   }
 
   ctx.restore();
