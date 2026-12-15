@@ -612,10 +612,12 @@ function animate(now) {
   const frame = moving ? 1 + Math.floor(runTime / 0.12) % 2 : 0;
 
   const previousStarBottom = star.y + star.radius;
-  const starFallSpeed = Math.min(
-  200 + Math.floor(starsCaught / 5) * 10,
-  300
-);
+  const starFallSpeed = starsCaught < 50
+  ? 200 + Math.floor(starsCaught / 5) * 10
+  : Math.min(
+      300 + Math.floor((starsCaught - 50) / 100) * 10,
+      340
+    );
   star.y += starFallSpeed * dt;
 
   const crossedBasket = previousStarBottom <= basketY && star.y + star.radius >= basketY;
