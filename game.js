@@ -663,7 +663,7 @@ function drawCatchEffect(now) {
 
   // Floating points
   const rise = reducedMotion.matches ? 0 : progress * 42;
-  const fontSize = text === "+1" ? 22 : 26;
+  const fontSize = text === "+1" ? 16 : 20;
 
   ctx.globalAlpha = fade;
   ctx.font = `bold ${fontSize}px "Barlow Condensed", sans-serif`;
@@ -674,7 +674,7 @@ function drawCatchEffect(now) {
   const textX = Math.max(halfWidth, Math.min(width - halfWidth, x));
   const textY = y - 24 - rise;
 
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2;
   ctx.lineJoin = "round";
   ctx.strokeStyle = "#291537";
   ctx.strokeText(text, textX, textY);
