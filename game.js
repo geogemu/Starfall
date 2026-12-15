@@ -15,7 +15,7 @@ let catchEffect = null;
 let lifeLostAt = -Infinity;
 let starsCaught = 0;
 let dropKind = "star";
-let nextGoldenCarrotScore = 100;
+let nextGoldenCarrotScore = 75;
 let animationFrameId = null;
 
 const playerPicker = document.getElementById("playerPicker");
@@ -143,6 +143,13 @@ const keys = { ArrowLeft: false, ArrowRight: false };
 const star = { x: width / 2, y: -18, radius: 13 };
 
 const comet = { x: 0, y: -100, radius: 15 };
+const loneStar = {
+  x: 0,
+  y: -20,
+  radius: 13,
+  speed: 340,
+  active: false
+};
 let gameOver = false;
 let paused = false;
 
@@ -156,7 +163,7 @@ function restartRound() {
   paused = false;
   score = 0;
   starsCaught = 0;
-  nextGoldenCarrotScore = 100;
+  nextGoldenCarrotScore = 75;
   lives = 3;
   currentRankIndex = -1;
   achievementRank = null;
@@ -172,6 +179,7 @@ function restartRound() {
   runTime = 0;
   starDrops = 0;
   cometActive = false;
+  loneStar.active = false;
   resetStar();
   animationFrameId = requestAnimationFrame(animate);
 }
@@ -383,6 +391,30 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) pauseGame();
 });
 
+function maybeSpawnLoneStar() {
+  if (
+    starDrops <= 2 ||
+    dropKind !== "star" ||
+    cometActive ||
+    loneStar.active ||
+    Math.random() >= 1 / 15
+  ) return;
+
+  const margin = loneStar.radius + 8;
+  const minDistance = width * 0.35;
+
+  if (star.x < width / 2) {
+    const minX = Math.max(width / 2, star.x + minDistance);
+    loneStar.x = minX + Math.random() * (width - margin - minX);
+  } else {
+    const maxX = Math.min(width / 2, star.x - minDistance);
+    loneStar.x = margin + Math.random() * (maxX - margin);
+  }
+
+  loneStar.y = -loneStar.radius;
+  loneStar.active = true;
+}
+
 function resetStar() {
   const margin = star.radius + 8;
   star.x = margin + Math.random() * (width - margin * 2);
@@ -390,15 +422,16 @@ function resetStar() {
   starDrops++;
     if (score >= nextGoldenCarrotScore && !cometActive) {
     dropKind = "goldenCarrot";
-    nextGoldenCarrotScore += 100;
+    nextGoldenCarrotScore += 75;
     maybeSpawnComet();
     return;
   }
-    dropKind = starDrops > 2 && !cometActive && Math.random() < 1 / 20
+    dropKind = starDrops > 2 && !cometActive && Math.random() < 1 / 10
     ? "carrot"
     : "star";
 
   maybeSpawnComet();
+  maybeSpawnLoneStar();
 }
 
 const starSprite = new Image();
@@ -508,6 +541,70 @@ function drawCarrot() {
     }
 
     ctx.fillText("🥕", 0, 0);
+  }
+
+  ctx.restore();
+}
+
+const loneStarSprite = new Image();
+loneStarSprite.src = "./starfall-lone-star.png";
+
+function drawLoneStar() {
+  if (!loneStar.active) return;
+
+  const size = 23;
+  const time = performance.now() / 1000;
+
+  ctx.save();
+  ctx.translate(loneStar.x, loneStar.y);
+
+  if (!reducedMotion.matches) {
+    // Icy blue light trail
+    const trail = ctx.createLinearGradient(0, 0, 0, -125);
+
+    trail.addColorStop(0, "rgba(160, 240, 255, 0.65)");
+    trail.addColorStop(0.4, "rgba(70, 190, 255, 0.3)");
+    trail.addColorStop(1, "rgba(70, 190, 255, 0)");
+
+    ctx.fillStyle = trail;
+    ctx.beginPath();
+    ctx.moveTo(-7, 0);
+    ctx.lineTo(0, -125);
+    ctx.lineTo(7, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Silver and blue glitter
+    for (let i = 0; i < 24; i++) {
+      const progress =
+        (loneStar.y / 125 + i / 24) % 1;
+
+      if (progress < 0) continue;
+
+      const x = Math.sin(i * 17.3) * (4 + progress * 10);
+      const y = -progress * 125;
+      const sparkleSize = 0.8 + (i % 3) * 0.5;
+
+      ctx.globalAlpha = (1 - progress) * 0.95;
+      ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#70eaff";
+
+      ctx.beginPath();
+      ctx.arc(x, y, sparkleSize, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.rotate(Math.sin(time * 5) * 0.25);
+  }
+
+  if (loneStarSprite.complete && loneStarSprite.naturalWidth > 0) {
+    ctx.drawImage(loneStarSprite, -size / 2, -size / 2, size, size);
+  } else {
+    ctx.font = "23px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#99eaff";
+    ctx.fillText("★", 0, 0);
   }
 
   ctx.restore();
@@ -915,6 +1012,62 @@ function animate(now) {
   runTime = moving ? runTime + dt : 0;
   const frame = moving ? 1 + Math.floor(runTime / 0.12) % 2 : 0;
 
+  // Lone Star movement and collision
+  if (loneStar.active) {
+    const previousBottom = loneStar.y + loneStar.radius;
+
+    loneStar.y += loneStar.speed * dt;
+
+    const crossedCup =
+      previousBottom <= basketY &&
+      loneStar.y + loneStar.radius >= basketY;
+
+    if (crossedCup && Math.abs(loneStar.x - kokkyX) <= basketHalfWidth) {
+      score += 10;
+      loneStar.active = false;
+
+      catchEffect = {
+        x: kokkyX,
+        y: basketY,
+        text: "+10",
+        color: "#99eaff",
+        start: performance.now()
+      };
+
+      const nextRank = STARFALL_RANKS[currentRankIndex + 1];
+
+      if (nextRank && score >= nextRank.score) {
+        currentRankIndex++;
+        achievementRank = nextRank;
+        achievementStart = performance.now();
+      }
+
+      scoreDisplay.textContent = score;
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestDisplay.textContent = bestScore;
+        playerScores[playerId] = bestScore;
+
+        localStorage.setItem(scoresKey, JSON.stringify(playerScores));
+
+        const scoredPlayerId = playerId;
+        const scoredBest = bestScore;
+
+        import("./online-scores.js")
+          .then(({ submitOnlineScore }) =>
+            submitOnlineScore(scoredPlayerId, scoredBest)
+          )
+          .catch((error) =>
+            console.warn("Online score could not be saved:", error)
+          );
+      }
+
+    } else if (loneStar.y - loneStar.radius > height) {
+      loneStar.active = false;
+    }
+  }
+  
   const previousStarBottom = star.y + star.radius;
   const starFallSpeed = starsCaught < 50
   ? 200 + Math.floor(starsCaught / 5) * 10
@@ -1008,6 +1161,7 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
   } else {
     drawStar();
   }
+    drawLoneStar();
   
   ctx.save();
 
