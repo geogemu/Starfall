@@ -504,7 +504,7 @@ function animate(now) {
 
   const previousStarBottom = star.y + star.radius;
   const starFallSpeed = Math.min(
-  200 + Math.floor(starsCaught / 10) * 10,
+  200 + Math.floor(starsCaught / 5) * 10,
   300
 );
   star.y += starFallSpeed * dt;
