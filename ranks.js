@@ -11,3 +11,11 @@ const STARFALL_RANKS = [
 function formatScoreboardPlayer(playerId) {
   return playerId.replace(/^([RGBY])-([αβ]) \(ALT\)$/, "$2-$1 (ALT)");
 }
+function getPlayerColor(playerId) {
+  if (playerId.startsWith("R-")) return "#ff7070";
+  if (playerId.startsWith("G-")) return "#75ed91";
+  if (playerId.startsWith("B-")) return "#70b7ff";
+  if (playerId.startsWith("Y-")) return "#ffe66b";
+  if (playerId.startsWith("Dev-")) return "#cd91ff";
+  return "#ffffff";
+}
