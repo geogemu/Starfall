@@ -11,6 +11,7 @@ let lives = 3;
 let currentRankIndex = -1;
 let achievementRank = null;
 let achievementStart = 0;
+let catchEffect = null;
 let starsCaught = 0;
 let dropKind = "star";
 let nextGoldenCarrotScore = 100;
@@ -157,6 +158,7 @@ function restartRound() {
   currentRankIndex = -1;
   achievementRank = null;
   achievementStart = 0;
+  catchEffect = null;
   scoreDisplay.textContent = score;
   kokkyX = width / 2;
   targetX = null;
@@ -600,6 +602,76 @@ function drawCameraFlash(now) {
   ctx.restore();
 }
 
+function drawCatchEffect(now) {
+  if (!catchEffect) return;
+
+  const elapsed = Math.max(0, now - catchEffect.start);
+  const duration = 600;
+  const progress = elapsed / duration;
+
+  if (progress >= 1) {
+    catchEffect = null;
+    return;
+  }
+
+  const { x, y, text, color } = catchEffect;
+  const fade = 1 - progress * progress;
+
+  ctx.save();
+
+  // Sparkle burst around the cup
+  if (!reducedMotion.matches) {
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * Math.PI * 2;
+      const distance = (12 + progress * 32) * (0.8 + (i % 3) * 0.15);
+
+      const px = x + Math.cos(angle) * distance;
+      const py = y + Math.sin(angle) * distance - progress * 18;
+      const size = (3 + i % 3) * (1 - progress);
+
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = i % 2 === 0 ? color : "#fff9dc";
+
+      ctx.beginPath();
+      ctx.moveTo(px, py - size);
+      ctx.lineTo(px + size * 0.25, py - size * 0.25);
+      ctx.lineTo(px + size, py);
+      ctx.lineTo(px + size * 0.25, py + size * 0.25);
+      ctx.lineTo(px, py + size);
+      ctx.lineTo(px - size * 0.25, py + size * 0.25);
+      ctx.lineTo(px - size, py);
+      ctx.lineTo(px - size * 0.25, py - size * 0.25);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  // Floating points
+  const rise = reducedMotion.matches ? 0 : progress * 42;
+  const fontSize = text === "+1" ? 22 : 26;
+
+  ctx.globalAlpha = fade;
+  ctx.font = `bold ${fontSize}px "Barlow Condensed", sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  const halfWidth = ctx.measureText(text).width / 2 + 6;
+  const textX = Math.max(halfWidth, Math.min(width - halfWidth, x));
+  const textY = y - 24 - rise;
+
+  ctx.lineWidth = 3;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#291537";
+  ctx.strokeText(text, textX, textY);
+
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = color;
+  ctx.fillText(text, textX, textY);
+
+  ctx.restore();
+}
+
 function drawAchievement(now) {
   if (!achievementRank) return;
 
@@ -706,14 +778,33 @@ function animate(now) {
 
   const crossedBasket = previousStarBottom <= basketY && star.y + star.radius >= basketY;
   if (crossedBasket && Math.abs(star.x - kokkyX) <= basketHalfWidth) {
-      if (dropKind === "goldenCarrot") {
+    let effectText;
+    let effectColor;
+
+    if (dropKind === "goldenCarrot") {
+      effectText = lives < 3 ? "+1 LIFE" : "FULL HP";
+      effectColor = lives < 3 ? "#91ffad" : "#ffd966";
       lives = Math.min(lives + 1, 3);
+
     } else if (dropKind === "carrot") {
+      effectText = "+5";
+      effectColor = "#ffad42";
       score += 5;
+
     } else {
+      effectText = "+1";
+      effectColor = "#ffd966";
       score++;
       starsCaught++;
     }
+
+    catchEffect = {
+      x: kokkyX,
+      y: basketY,
+      text: effectText,
+      color: effectColor,
+      start: performance.now()
+    };
     
         const nextRank = STARFALL_RANKS[currentRankIndex + 1];
 
@@ -842,6 +933,7 @@ if (cometActive) drawComet();
   ctx.restore();
 
   drawCameraFlash(now);
+  drawCatchEffect(now);
   drawAchievement(now);
   animationFrameId = requestAnimationFrame(animate);
 }
