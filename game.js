@@ -12,6 +12,7 @@ let currentRankIndex = -1;
 let achievementRank = null;
 let achievementStart = 0;
 let catchEffect = null;
+let lifeLostAt = -Infinity;
 let starsCaught = 0;
 let dropKind = "star";
 let nextGoldenCarrotScore = 100;
@@ -159,6 +160,7 @@ function restartRound() {
   achievementRank = null;
   achievementStart = 0;
   catchEffect = null;
+  lifeLostAt = -Infinity;
   scoreDisplay.textContent = score;
   kokkyX = width / 2;
   targetX = null;
@@ -313,7 +315,20 @@ canvas.addEventListener("lostpointercapture", event => {
 });
 
 window.addEventListener("keydown", event => {
+  if (playerPicker.open) return;
+
+  if (event.code === "Space") {
+    event.preventDefault();
+
+    if (gameOver && !event.repeat) {
+      restartRound();
+    }
+
+    return;
+  }
+
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+
   event.preventDefault();
   keys[event.key] = true;
 });
@@ -672,6 +687,57 @@ function drawCatchEffect(now) {
   ctx.restore();
 }
 
+function drawGameOver() {
+  ctx.save();
+
+  const centerX = width / 2;
+  const centerY = height * 0.32;
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  // Game Over heading
+  ctx.font = 'bold 46px "Barlow Condensed", sans-serif';
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "#a975ff";
+  ctx.shadowBlur = 16;
+  ctx.fillText("GAME OVER", centerX, centerY);
+
+  // Final score
+  ctx.font = 'bold 30px "Barlow Condensed", sans-serif';
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowBlur = 0;
+  ctx.fillText(`Score: ${score}`, centerX, centerY + 46);
+
+  // Earned title
+  if (currentRankIndex >= 0) {
+    const rank = STARFALL_RANKS[currentRankIndex];
+
+    ctx.font = 'bold 26px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = rank.color;
+    ctx.shadowColor = rank.color;
+    ctx.shadowBlur = 14;
+    ctx.fillText(
+      `✦ ${rank.name} ✦`,
+      centerX, centerY + 84, width * 0.9
+    );
+  }
+
+  // Retry instructions
+  ctx.shadowBlur = 0;
+  ctx.font = '20px "Barlow Condensed", sans-serif';
+  ctx.fillStyle = "#eee5ff";
+
+  const retryY = centerY + (currentRankIndex >= 0 ? 130 : 94);
+
+  ctx.fillText(
+    "Tap or press Space to retry",
+    centerX, retryY, width * 0.9
+  );
+
+  ctx.restore();
+}
+
 function drawAchievement(now) {
   if (!achievementRank) return;
 
@@ -829,7 +895,10 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
     scoreDisplay.textContent = score;
     resetStar();
     } else if (star.y - star.radius > height) {
-    if (dropKind === "star") lives--;
+    if (dropKind === "star") {
+      lives--;
+      lifeLostAt = now;
+    }
     if (lives === 0) {
       gameOver = true;
     } else {
@@ -866,7 +935,33 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
     const x = width / 2 + (index - 1) * 25;
     const y = height * 0.13;
 
-    ctx.globalAlpha = index < lives ? 1 : 0.25;
+    const timeSinceLoss = now - lifeLostAt;
+    const flashing = index === lives &&
+      timeSinceLoss < 400 &&
+      !gameOver &&
+      !reducedMotion.matches;
+
+    ctx.shadowBlur = 0;
+
+    if (flashing) {
+      const intensity = 1 - timeSinceLoss / 400;
+
+      ctx.globalAlpha = 0.25 + 0.75 * intensity;
+      ctx.shadowColor = "#ff3030";
+      ctx.shadowBlur = 20 * intensity;
+
+      const redGlow = ctx.createRadialGradient(
+        x, y, 0, x, y, 22
+      );
+
+      redGlow.addColorStop(0, `rgba(255, 30, 30, ${intensity})`);
+      redGlow.addColorStop(1, "rgba(255, 0, 0, 0)");
+
+      ctx.fillStyle = redGlow;
+      ctx.fillRect(x - 22, y - 22, 44, 44);
+    } else {
+      ctx.globalAlpha = index < lives ? 1 : 0.25;
+    }
 
     if (starSprite.complete && starSprite.naturalWidth > 0) {
       ctx.drawImage(
@@ -909,6 +1004,7 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
 
     ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
     ctx.fillRect(0, 0, width, height);
+    drawGameOver();
     return;
 }
 
