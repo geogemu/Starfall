@@ -161,6 +161,8 @@ function restartRound() {
   achievementStart = 0;
   catchEffect = null;
   lifeLostAt = -Infinity;
+  nextCameraFlashAt = 0;
+  cameraFlashStartedAt = -Infinity;
   scoreDisplay.textContent = score;
   kokkyX = width / 2;
   targetX = null;
@@ -584,11 +586,20 @@ let nextCameraFlashAt = 0;
 let cameraFlashStartedAt = -Infinity;
 let cameraFlashSpot = cameraFlashSpots[0];
 
+function getFlashInterval() {
+  if (score >= 250) return 1000 + Math.random() * 1500;
+  if (score >= 100) return 1500 + Math.random() * 1500;
+  if (score >= 50) return 2000 + Math.random() * 2000;
+  if (score >= 25) return 2500 + Math.random() * 2500;
+
+  return 3000 + Math.random() * 3000;
+}
+
 function drawCameraFlash(now) {
   if (reducedMotion.matches) return;
 
   if (nextCameraFlashAt === 0) {
-    nextCameraFlashAt = now + 3000 + Math.random() * 3000;
+    nextCameraFlashAt = now + getFlashInterval();
   }
 
   if (now >= nextCameraFlashAt) {
@@ -596,7 +607,7 @@ function drawCameraFlash(now) {
       Math.floor(Math.random() * cameraFlashSpots.length)
     ];
     cameraFlashStartedAt = now;
-    nextCameraFlashAt = now + 3000 + Math.random() * 3000;
+    nextCameraFlashAt = now + getFlashInterval();
   }
 
   const fade = 1 - (now - cameraFlashStartedAt) / 180;
