@@ -930,6 +930,59 @@ let nextCameraFlashAt = 0;
 let cameraFlashStartedAt = -Infinity;
 let cameraFlashSpot = cameraFlashSpots[0];
 
+// Pre-rendered paparazzi flash
+const flashCanvas = document.createElement("canvas");
+flashCanvas.width = 128;
+flashCanvas.height = 128;
+
+function prepareCameraFlash() {
+  const flashCtx = flashCanvas.getContext("2d");
+  const radius = 64;
+
+  flashCtx.save();
+  flashCtx.translate(radius, radius);
+
+  // Cool white-blue outer glow
+  const glow = flashCtx.createRadialGradient(
+    0, 0, 0, 0, 0, radius
+  );
+
+  glow.addColorStop(0, "rgba(255, 255, 255, 1)");
+  glow.addColorStop(0.15, "rgba(240, 248, 255, 0.95)");
+  glow.addColorStop(0.4, "rgba(190, 220, 255, 0.6)");
+  glow.addColorStop(0.7, "rgba(150, 200, 255, 0.2)");
+  glow.addColorStop(1, "rgba(150, 200, 255, 0)");
+
+  flashCtx.fillStyle = glow;
+  flashCtx.fillRect(-radius, -radius, 128, 128);
+
+  // Four-point flash rays
+  const rayLength = radius * 0.95;
+  const rayWidth = radius * 0.12;
+
+  flashCtx.fillStyle = "#ffffff";
+  flashCtx.beginPath();
+  flashCtx.moveTo(0, -rayLength);
+  flashCtx.lineTo(rayWidth, -rayWidth);
+  flashCtx.lineTo(rayLength, 0);
+  flashCtx.lineTo(rayWidth, rayWidth);
+  flashCtx.lineTo(0, rayLength);
+  flashCtx.lineTo(-rayWidth, rayWidth);
+  flashCtx.lineTo(-rayLength, 0);
+  flashCtx.lineTo(-rayWidth, -rayWidth);
+  flashCtx.closePath();
+  flashCtx.fill();
+
+  // Bright white core
+  flashCtx.beginPath();
+  flashCtx.arc(0, 0, radius * 0.18, 0, Math.PI * 2);
+  flashCtx.fill();
+
+  flashCtx.restore();
+}
+
+prepareCameraFlash();
+
 function getFlashInterval() {
   if (score >= 250) return 800 + Math.random() * 700;
   if (score >= 100) return 1000 + Math.random() * 1000;
@@ -964,45 +1017,15 @@ function drawCameraFlash(now) {
   const radius = width * 0.06;
 
   ctx.save();
-  ctx.translate(x, y);
   ctx.globalAlpha = fade;
 
-  // Cool white-blue outer glow
-  const glow = ctx.createRadialGradient(
-    0, 0, 0, 0, 0, radius
+  ctx.drawImage(
+    flashCanvas,
+    x - radius,
+    y - radius,
+    radius * 2,
+    radius * 2
   );
-
-  glow.addColorStop(0, "rgba(255, 255, 255, 1)");
-  glow.addColorStop(0.15, "rgba(240, 248, 255, 0.95)");
-  glow.addColorStop(0.4, "rgba(190, 220, 255, 0.6)");
-  glow.addColorStop(0.7, "rgba(150, 200, 255, 0.2)");
-  glow.addColorStop(1, "rgba(150, 200, 255, 0)");
-
-  ctx.fillStyle = glow;
-  ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
-
-  // Four-point flash rays
-  const rayLength = radius * 0.95;
-  const rayWidth = radius * 0.12;
-
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.moveTo(0, -rayLength);
-  ctx.lineTo(rayWidth, -rayWidth);
-  ctx.lineTo(rayLength, 0);
-  ctx.lineTo(rayWidth, rayWidth);
-  ctx.lineTo(0, rayLength);
-  ctx.lineTo(-rayWidth, rayWidth);
-  ctx.lineTo(-rayLength, 0);
-  ctx.lineTo(-rayWidth, -rayWidth);
-  ctx.closePath();
-  ctx.fill();
-
-  // Brilliant white camera flash core
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.arc(0, 0, radius * 0.18, 0, Math.PI * 2);
-  ctx.fill();
 
   ctx.restore();
 }
