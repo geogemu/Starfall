@@ -142,7 +142,7 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
 
-const frameSize = 724;
+const frameSize = 682;
 const kokkySize = 96;
 const kokkyTop = height * 0.76 - kokkySize * 0.95;
 const basketY = kokkyTop + kokkySize * 0.10;
@@ -1248,7 +1248,7 @@ function animate(now) {
   runTime = moving ? runTime + dt : 0;
 
   const frame = moving
-    ? 1 + Math.floor(runTime / 0.08) % 2
+    ? 1 + Math.floor(runTime / 0.075) % 4
     : 0;
 
     if (rushActive) {
@@ -1534,4 +1534,4 @@ kokkySheet.onerror = () => {
   ctx.textAlign = "center";
   ctx.fillText("Could not load kokky-sprites.png", width / 2, height / 2);
 };
-kokkySheet.src = "./kokky-sprites.png";
+kokkySheet.src = "./kokky-sprites-5.webp";
