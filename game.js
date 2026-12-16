@@ -1226,11 +1226,7 @@ function animate(now) {
 
   const movement = kokkyX - previousX;
 
-  const actuallyMoving = Math.abs(movement) > 0.1 && (
-    targetX === null ||
-    runTime > 0 ||
-    Math.abs(targetX - previousX) >= 5
-  );
+  const actuallyMoving = Math.abs(movement) > 0.1;
 
   if (actuallyMoving) {
     lastRunDirection = Math.sign(movement);
