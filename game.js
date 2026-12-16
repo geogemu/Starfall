@@ -16,6 +16,22 @@ let lifeLostAt = -Infinity;
 let starsCaught = 0;
 let dropKind = "star";
 let nextGoldenCarrotScore = 50;
+
+// Pink Star Rush
+const pinkStarSprite = new Image();
+pinkStarSprite.src = "./starfall-pink-star.png";
+
+const PINK_STAR_SPEED = 440;
+const PINK_STAR_SIZE = 21;
+const RUSH_DURATION = 10;
+const RUSH_INTERVAL = 150;
+const RUSH_STAR_COUNT = 3;
+
+let nextRushScore = RUSH_INTERVAL;
+let rushActive = false;
+let rushTimeLeft = 0;
+let pinkStars = [];
+
 let animationFrameId = null;
 
 const playerPicker = document.getElementById("playerPicker");
@@ -164,6 +180,12 @@ function restartRound() {
   score = 0;
   starsCaught = 0;
   nextGoldenCarrotScore = 50;
+  
+  nextRushScore = RUSH_INTERVAL;
+  rushActive = false;
+  rushTimeLeft = 0;
+  pinkStars.length = 0;
+  
   lives = 3;
   currentRankIndex = -1;
   achievementRank = null;
@@ -415,7 +437,70 @@ function maybeSpawnLoneStar() {
   loneStar.active = true;
 }
 
+function updateScoreAndRank() {
+  const nextRank = STARFALL_RANKS[currentRankIndex + 1];
+
+  if (nextRank && score >= nextRank.score) {
+    currentRankIndex++;
+    achievementRank = nextRank;
+    achievementStart = performance.now();
+  }
+
+  if (score > bestScore) {
+    bestScore = score;
+    bestDisplay.textContent = bestScore;
+    playerScores[playerId] = bestScore;
+
+    localStorage.setItem(scoresKey, JSON.stringify(playerScores));
+
+    const scoredPlayerId = playerId;
+    const scoredBest = bestScore;
+
+    import("./online-scores.js")
+      .then(({ submitOnlineScore }) =>
+        submitOnlineScore(scoredPlayerId, scoredBest)
+      )
+      .catch((error) =>
+        console.warn("Online score could not be saved:", error)
+      );
+  }
+
+  scoreDisplay.textContent = score;
+}
+
+function startPinkStarRush() {
+  rushActive = true;
+  rushTimeLeft = RUSH_DURATION;
+  nextRushScore += RUSH_INTERVAL;
+
+  cometActive = false;
+  loneStar.active = false;
+  pinkStars.length = 0;
+
+  const margin = 24;
+  const spacing = height * 0.25;
+
+  for (let i = 0; i < RUSH_STAR_COUNT; i++) {
+    pinkStars.push({
+      x: margin + Math.random() * (width - margin * 2),
+      y: -PINK_STAR_SIZE - i * spacing,
+      radius: PINK_STAR_SIZE / 2
+    });
+  }
+}
+
 function resetStar() {
+    if (rushActive) return;
+
+  if (
+    score >= nextRushScore ||
+    (playerId === "Dev-G" && nextRushScore === 150 && score >= 5)
+  ) {
+    nextGoldenCarrotScore = nextRushScore + 50;
+    startPinkStarRush();
+    return;
+  }
+  
   const margin = star.radius + 8;
   star.x = margin + Math.random() * (width - margin * 2);
   star.y = -star.radius;
@@ -548,6 +633,125 @@ function drawCarrot() {
 
 const loneStarSprite = new Image();
 loneStarSprite.src = "./starfall-lone-star.png";
+
+function updatePinkStarRush(dt, basketY, basketHalfWidth) {
+  const remainingTime = Math.min(dt, rushTimeLeft);
+
+  updatePinkStars(remainingTime, basketY, basketHalfWidth);
+
+  rushTimeLeft = Math.max(0, rushTimeLeft - dt);
+
+  if (rushTimeLeft <= 0) {
+    rushActive = false;
+    pinkStars.length = 0;
+
+    resetStar();
+  }
+}
+
+function updatePinkStars(dt, basketY, basketHalfWidth) {
+  for (const pink of pinkStars) {
+    const previousBottom = pink.y + pink.radius;
+
+    pink.y += PINK_STAR_SPEED * dt;
+
+    const crossedBasket =
+      previousBottom <= basketY &&
+      pink.y + pink.radius >= basketY;
+
+    if (
+      crossedBasket &&
+      Math.abs(pink.x - kokkyX) <= basketHalfWidth
+    ) {
+      score += 3;
+
+      catchEffect = {
+        x: kokkyX,
+        y: basketY,
+        text: "+3",
+        color: "#ff85d5",
+        start: performance.now()
+      };
+
+      updateScoreAndRank();
+
+      pink.x = 24 + Math.random() * (width - 48);
+      pink.y = -PINK_STAR_SIZE;
+
+    } else if (pink.y - pink.radius > height) {
+      pink.x = 24 + Math.random() * (width - 48);
+      pink.y = -PINK_STAR_SIZE;
+    }
+  }
+}
+
+function drawPinkStars() {
+  const time = performance.now() / 1000;
+
+  for (const pink of pinkStars) {
+    if (pink.y < -PINK_STAR_SIZE) continue;
+
+    ctx.save();
+    ctx.translate(pink.x, pink.y);
+
+    if (!reducedMotion.matches) {
+      // Pink light trail
+      const trail = ctx.createLinearGradient(0, 0, 0, -100);
+
+      trail.addColorStop(0, "rgba(255, 155, 220, 0.7)");
+      trail.addColorStop(0.4, "rgba(255, 45, 160, 0.35)");
+      trail.addColorStop(1, "rgba(255, 45, 160, 0)");
+
+      ctx.fillStyle = trail;
+      ctx.beginPath();
+      ctx.moveTo(-6, 0);
+      ctx.lineTo(0, -100);
+      ctx.lineTo(6, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pink and white glitter
+      for (let i = 0; i < 16; i++) {
+        const progress =
+          (pink.y / 100 + i / 16) % 1;
+
+        if (progress < 0) continue;
+
+        const x = Math.sin(i * 17.3) * (4 + progress * 8);
+        const y = -progress * 100;
+        const sparkleSize = 0.7 + (i % 3) * 0.5;
+
+        ctx.globalAlpha = (1 - progress) * 0.95;
+        ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#ff72ce";
+
+        ctx.beginPath();
+        ctx.arc(x, y, sparkleSize, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.rotate(Math.sin(time * 6 + pink.x) * 0.22);
+    }
+
+    const size = PINK_STAR_SIZE;
+
+    if (pinkStarSprite.complete && pinkStarSprite.naturalWidth > 0) {
+      ctx.drawImage(
+        pinkStarSprite,
+        -size / 2, -size / 2,
+        size, size
+      );
+    } else {
+      ctx.font = "21px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#ff72ce";
+      ctx.fillText("★", 0, 0);
+    }
+
+    ctx.restore();
+  }
+}
 
 function drawLoneStar() {
   if (!loneStar.active) return;
@@ -1012,6 +1216,10 @@ function animate(now) {
   runTime = moving ? runTime + dt : 0;
   const frame = moving ? 1 + Math.floor(runTime / 0.12) % 2 : 0;
 
+    if (rushActive) {
+    updatePinkStarRush(dt, basketY, basketHalfWidth);
+  } else {
+      
   // Lone Star movement and collision
   if (loneStar.active) {
     const previousBottom = loneStar.y + loneStar.radius;
@@ -1107,27 +1315,7 @@ function animate(now) {
       start: performance.now()
     };
     
-        const nextRank = STARFALL_RANKS[currentRankIndex + 1];
-
-    if (nextRank && score >= nextRank.score) {
-      currentRankIndex++;
-      achievementRank = nextRank;
-      achievementStart = performance.now();
-    }
-    if (score > bestScore) {
-  bestScore = score;
-  bestDisplay.textContent = bestScore;
-  playerScores[playerId] = bestScore;
-localStorage.setItem(scoresKey, JSON.stringify(playerScores));
-        const scoredPlayerId = playerId;
-  const scoredBest = bestScore;
-
-  import("./online-scores.js")
-    .then(({ submitOnlineScore }) => submitOnlineScore(scoredPlayerId, scoredBest))
-    .catch((error) => console.warn("Online score could not be saved:", error));
-}
-
-    scoreDisplay.textContent = score;
+    updateScoreAndRank();
     resetStar();
     } else if (star.y - star.radius > height) {
     if (dropKind === "star") {
@@ -1154,14 +1342,20 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
     cometActive = false;
   }
 }
+}
   
   ctx.clearRect(0, 0, width, height);
-  if (dropKind === "carrot" || dropKind === "goldenCarrot") {
-    drawCarrot();
+  if (rushActive) {
+    drawPinkStars();
   } else {
-    drawStar();
-  }
+    if (dropKind === "carrot" || dropKind === "goldenCarrot") {
+      drawCarrot();
+    } else {
+      drawStar();
+    }
+
     drawLoneStar();
+  }
   
   ctx.save();
 
@@ -1211,6 +1405,39 @@ localStorage.setItem(scoresKey, JSON.stringify(playerScores));
   }
 
   ctx.restore();
+
+    if (rushActive) {
+    ctx.save();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Pink Star Rush announcement
+    ctx.font = 'bold 26px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = "#ffb3e2";
+    ctx.shadowColor = "#ff1593";
+    ctx.shadowBlur = 14;
+
+    ctx.fillText(
+      "STAR RUSH!",
+      width / 2,
+      height * 0.13 + 34
+    );
+
+    // Countdown
+    ctx.font = 'bold 21px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = rushTimeLeft <= 3 ? "#ff7070" : "#ffffff";
+    ctx.shadowColor = rushTimeLeft <= 3 ? "#ff3030" : "#ff62bf";
+    ctx.shadowBlur = 10;
+
+    ctx.fillText(
+      Math.ceil(rushTimeLeft) + "s",
+      width / 2,
+      height * 0.13 + 60
+    );
+
+    ctx.restore();
+  }
   
   if (gameOver) {
     const gameOverSprite = lives === 0 ? outOfLivesSprite : hitSprite;
