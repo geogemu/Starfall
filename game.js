@@ -502,10 +502,7 @@ function startPinkStarRush() {
 function resetStar() {
     if (rushActive) return;
 
-  if (
-    score >= nextRushScore ||
-    (playerId === "Dev-G" && nextRushScore === 150 && score >= 5)
-  ) {
+  if (score >= nextRushScore) {
     nextGoldenCarrotScore = nextRushScore + 50;
     startPinkStarRush();
     return;
@@ -934,12 +931,12 @@ let cameraFlashStartedAt = -Infinity;
 let cameraFlashSpot = cameraFlashSpots[0];
 
 function getFlashInterval() {
-  if (score >= 250) return 1000 + Math.random() * 1500;
-  if (score >= 100) return 1500 + Math.random() * 1500;
-  if (score >= 50) return 2000 + Math.random() * 2000;
-  if (score >= 25) return 2500 + Math.random() * 2500;
+  if (score >= 250) return 800 + Math.random() * 700;
+  if (score >= 100) return 1000 + Math.random() * 1000;
+  if (score >= 50) return 1200 + Math.random() * 1200;
+  if (score >= 25) return 1400 + Math.random() * 1300;
 
-  return 3000 + Math.random() * 3000;
+  return 1500 + Math.random() * 1500;
 }
 
 function drawCameraFlash(now) {
@@ -953,25 +950,60 @@ function drawCameraFlash(now) {
     cameraFlashSpot = cameraFlashSpots[
       Math.floor(Math.random() * cameraFlashSpots.length)
     ];
+
     cameraFlashStartedAt = now;
     nextCameraFlashAt = now + getFlashInterval();
   }
 
-  const fade = 1 - (now - cameraFlashStartedAt) / 180;
+  const fade = 1 - (now - cameraFlashStartedAt) / 250;
   if (fade <= 0) return;
 
   const [spotX, spotY] = cameraFlashSpot;
   const x = spotX * width;
   const y = spotY * height;
-  const radius = width * 0.035;
-  const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  glow.addColorStop(0, `rgba(255, 255, 255, ${fade * 0.85})`);
-  glow.addColorStop(0.25, `rgba(220, 228, 255, ${fade * 0.35})`);
-  glow.addColorStop(1, "rgba(220, 228, 255, 0)");
+  const radius = width * 0.06;
 
   ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = fade;
+
+  // Cool white-blue outer glow
+  const glow = ctx.createRadialGradient(
+    0, 0, 0, 0, 0, radius
+  );
+
+  glow.addColorStop(0, "rgba(255, 255, 255, 1)");
+  glow.addColorStop(0.15, "rgba(240, 248, 255, 0.95)");
+  glow.addColorStop(0.4, "rgba(190, 220, 255, 0.6)");
+  glow.addColorStop(0.7, "rgba(150, 200, 255, 0.2)");
+  glow.addColorStop(1, "rgba(150, 200, 255, 0)");
+
   ctx.fillStyle = glow;
-  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+
+  // Four-point flash rays
+  const rayLength = radius * 0.95;
+  const rayWidth = radius * 0.12;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.moveTo(0, -rayLength);
+  ctx.lineTo(rayWidth, -rayWidth);
+  ctx.lineTo(rayLength, 0);
+  ctx.lineTo(rayWidth, rayWidth);
+  ctx.lineTo(0, rayLength);
+  ctx.lineTo(-rayWidth, rayWidth);
+  ctx.lineTo(-rayLength, 0);
+  ctx.lineTo(-rayWidth, -rayWidth);
+  ctx.closePath();
+  ctx.fill();
+
+  // Brilliant white camera flash core
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.18, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.restore();
 }
 
