@@ -32,6 +32,10 @@ main {
     #79152c 100%
   );
   touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #scoreRow {
