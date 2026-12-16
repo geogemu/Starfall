@@ -1089,7 +1089,7 @@ function drawGameOver() {
   const retryY = centerY + (currentRankIndex >= 0 ? 130 : 94);
 
   ctx.fillText(
-    "Tap or press Space to retry",
+    "Tap to retry!",
     centerX, retryY, width * 0.9
   );
 
@@ -1200,7 +1200,7 @@ function animate(now) {
     ctx.fillStyle = "#eee5ff";
 
     ctx.fillText(
-      "Tap or press Space to resume",
+      "Tap to resume!",
       width / 2,
       height * 0.25 + 46,
       width * 0.9
