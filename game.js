@@ -645,22 +645,19 @@ const loneStarSprite = new Image();
 loneStarSprite.src = "./starfall-lone-star.png";
 
 function updatePinkStarRush(dt, basketY, basketHalfWidth) {
-  const remainingTime = Math.min(dt, rushTimeLeft);
-
-  updatePinkStars(remainingTime, basketY, basketHalfWidth);
-
   rushTimeLeft = Math.max(0, rushTimeLeft - dt);
 
-  if (rushTimeLeft <= 0) {
-    rushActive = false;
-    pinkStars.length = 0;
+  updatePinkStars(dt, basketY, basketHalfWidth);
 
+  if (rushTimeLeft <= 0 && pinkStars.length === 0) {
+    rushActive = false;
     resetStar();
   }
 }
 
 function updatePinkStars(dt, basketY, basketHalfWidth) {
-  for (const pink of pinkStars) {
+  for (let i = pinkStars.length - 1; i >= 0; i--) {
+    const pink = pinkStars[i];
     const previousBottom = pink.y + pink.radius;
 
     pink.y += PINK_STAR_SPEED * dt;
@@ -669,28 +666,31 @@ function updatePinkStars(dt, basketY, basketHalfWidth) {
       previousBottom <= basketY &&
       pink.y + pink.radius >= basketY;
 
-    if (
+    const caught =
       crossedBasket &&
-      Math.abs(pink.x - kokkyX) <= basketHalfWidth
-    ) {
-      score += 3;
+      Math.abs(pink.x - kokkyX) <= basketHalfWidth;
+
+    if (caught) {
+      score += 2;
 
       catchEffect = {
         x: kokkyX,
         y: basketY,
-        text: "+3",
+        text: "+2",
         color: "#ff85d5",
         start: performance.now()
       };
 
       updateScoreAndRank();
+    }
 
-      pink.x = 24 + Math.random() * (width - 48);
-      pink.y = -PINK_STAR_SIZE;
-
-    } else if (pink.y - pink.radius > height) {
-      pink.x = 24 + Math.random() * (width - 48);
-      pink.y = -PINK_STAR_SIZE;
+    if (caught || pink.y - pink.radius > height) {
+      if (rushTimeLeft > 0) {
+        pink.x = 24 + Math.random() * (width - 48);
+        pink.y = -PINK_STAR_SIZE;
+      } else {
+        pinkStars.splice(i, 1);
+      }
     }
   }
 }
@@ -1248,7 +1248,7 @@ function animate(now) {
   runTime = moving ? runTime + dt : 0;
 
   const frame = moving
-    ? 1 + Math.floor(runTime / 0.12) % 2
+    ? 1 + Math.floor(runTime / 0.08) % 2
     : 0;
 
     if (rushActive) {
@@ -1441,7 +1441,7 @@ function animate(now) {
 
   ctx.restore();
 
-    if (rushActive) {
+  if (rushActive && rushTimeLeft > 0) {
     ctx.save();
 
     ctx.textAlign = "center";
