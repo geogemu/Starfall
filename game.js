@@ -324,7 +324,17 @@ function keepOnCarpet(x) {
 
 function moveToPointer(event) {
   const rect = canvas.getBoundingClientRect();
-  targetX = keepOnCarpet((event.clientX - rect.left) * width / rect.width);
+
+  const newTargetX = keepOnCarpet(
+    (event.clientX - rect.left) * width / rect.width
+  );
+
+  if (
+    event.pointerType === "touch" &&
+    Math.abs(newTargetX - (targetX ?? kokkyX)) < 4
+  ) return;
+
+  targetX = newTargetX;
 }
 
 canvas.addEventListener("pointerdown", event => {
@@ -1163,6 +1173,9 @@ function drawAchievement(now) {
   ctx.restore();
 }
 
+let lastPointerRunAt = -Infinity;
+let lastRunDirection = 1;
+
 function animate(now) {
     if (paused) {
     ctx.save();
@@ -1204,7 +1217,7 @@ function animate(now) {
 
   const previousX = kokkyX;
   if (targetX !== null) {
-    const step = 600 * dt;
+    const step = 500 * dt;
     kokkyX += Math.max(-step, Math.min(step, targetX - kokkyX));
   } else {
     const direction = Number(keys.ArrowRight) - Number(keys.ArrowLeft);
@@ -1212,9 +1225,31 @@ function animate(now) {
   }
 
   const movement = kokkyX - previousX;
-  const moving = Math.abs(movement) > 0.1;
+
+  const actuallyMoving = Math.abs(movement) > 0.1 && (
+    targetX === null ||
+    runTime > 0 ||
+    Math.abs(targetX - previousX) >= 5
+  );
+
+  if (actuallyMoving) {
+    lastRunDirection = Math.sign(movement);
+
+    if (targetX !== null) {
+      lastPointerRunAt = now;
+    } else {
+      lastPointerRunAt = -Infinity;
+    }
+  }
+
+  const moving = actuallyMoving ||
+    (runTime > 0 && now - lastPointerRunAt < 90);
+
   runTime = moving ? runTime + dt : 0;
-  const frame = moving ? 1 + Math.floor(runTime / 0.12) % 2 : 0;
+
+  const frame = moving
+    ? 1 + Math.floor(runTime / 0.12) % 2
+    : 0;
 
     if (rushActive) {
     updatePinkStarRush(dt, basketY, basketHalfWidth);
@@ -1478,7 +1513,7 @@ if (cometActive) drawComet();
   ctx.scale(1, stretch);
   ctx.translate(0, -kokkySize);
 }
-  if (moving && movement < 0) ctx.scale(-1, 1);
+  if (moving && lastRunDirection < 0) ctx.scale(-1, 1);
   ctx.drawImage(
     kokkySheet, frame * frameSize, 0, frameSize, frameSize,
     -kokkySize / 2, 0, kokkySize, kokkySize
