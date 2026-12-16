@@ -1089,7 +1089,7 @@ function drawGameOver() {
   const retryY = centerY + (currentRankIndex >= 0 ? 130 : 94);
 
   ctx.fillText(
-    "Tap to retry!",
+    "Tap to play again!",
     centerX, retryY, width * 0.9
   );
 
