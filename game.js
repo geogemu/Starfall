@@ -27,7 +27,7 @@ const RUSH_DURATION = 10;
 const RUSH_INTERVAL = 150;
 const RUSH_STAR_COUNT = 3;
 
-let nextRushScore = RUSH_INTERVAL;
+let nextRushScore = 75;
 let rushActive = false;
 let rushTimeLeft = 0;
 let pinkStars = [];
@@ -181,7 +181,7 @@ function restartRound() {
   starsCaught = 0;
   nextGoldenCarrotScore = 50;
   
-  nextRushScore = RUSH_INTERVAL;
+  nextRushScore = 75;
   rushActive = false;
   rushTimeLeft = 0;
   pinkStars.length = 0;
@@ -481,7 +481,12 @@ function updateScoreAndRank() {
 function startPinkStarRush() {
   rushActive = true;
   rushTimeLeft = RUSH_DURATION;
-  nextRushScore += RUSH_INTERVAL;
+  
+    if (nextRushScore === 75) {
+    nextRushScore = 150;
+  } else {
+    nextRushScore += RUSH_INTERVAL;
+  }
 
   cometActive = false;
   loneStar.active = false;
@@ -503,7 +508,10 @@ function resetStar() {
     if (rushActive) return;
 
   if (score >= nextRushScore) {
-    nextGoldenCarrotScore = nextRushScore + 50;
+    if (nextRushScore !== 75) {
+      nextGoldenCarrotScore = nextRushScore + 50;
+    }
+
     startPinkStarRush();
     return;
   }
